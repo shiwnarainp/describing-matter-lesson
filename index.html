@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Describing Matter Lesson</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Lesson 102 Describing Matter: animated particle simulator (same 24 particles keep identity), drawing workspace, six-arrow phase diagram; endothermic amber #d97706, exothermic violet #7c3aed; particles teal (never red/blue); module rail on top; large digit buttons (significant = solid fill + underline, not significant = dashed outline + dimmed: shape, not only color); exact decimal arithmetic; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#f0abfc; --accent-ink:#2a0530; --glow:rgba(240,171,252,.2); --pt:#5eead4; --water:rgba(125,211,252,.35); --pos:#ffb547; --neg:#c4a3ff; --dens:#d6dbe6;
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#a21caf; --accent-ink:#ffffff; --glow:rgba(162,28,175,.12); --pt:#14b8a6; --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#a21caf; --accent-ink:#ffffff; --glow:rgba(162,28,175,.12); --pt:#14b8a6; --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.fq>.btn,.fq>div>.btn{justify-self:start}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mbank{display:flex;flex-wrap:wrap;gap:8px}
+.mbank button{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:grab;font-family:var(--display);font-weight:900;font-size:1.2rem;line-height:1}
+.mbank button small{font-family:var(--mono);font-size:.6rem;font-weight:500;color:var(--muted)}
+.mbank button:hover{border-color:var(--accent)}
+svg.big .atm{cursor:grab} svg.big .bh{cursor:pointer}
+svg.big .atm:focus,svg.big .bh:focus{outline:none} svg.big .atm:focus .fr,svg.big .bh:focus .fr{stroke:var(--accent);stroke-width:3}
+.alist{display:grid;gap:4px;font-size:.88rem}
+.alist div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2)}
+.alist .ok{color:var(--ok)} .alist .under{color:var(--cat)} .alist .over{color:var(--no)}
+.sortrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--bg2)}
+.sortrow.ok{outline:2px solid var(--ok)} .sortrow.no{outline:2px solid var(--no)}
+.mpbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.mpbar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.mpbar .tr i{display:block;height:100%;border-radius:7px}
+.optsvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.optsvg label{border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;cursor:pointer;background:var(--panel2)}
+.optsvg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.optsvg svg{width:100%;max-width:170px;height:auto}
+.enb{background:color-mix(in srgb,var(--accent) calc(var(--enx) * 60%),var(--panel2))}
+.tok{border:2px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-weight:700;font-size:1.15rem;cursor:grab}
+.tok[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus circle{stroke:var(--accent);stroke-width:4}
+@keyframes shift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@media print{.tools,.rail,.progress,.goals,#aSubmit,#retry,#printB{display:none!important}}
+.digits{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;margin:4px 0}
+.dg{min-width:44px;height:58px;border:2px solid var(--line);background:var(--panel2);border-radius:10px;font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--ink);cursor:pointer;position:relative;line-height:1}
+.dg.sign{border:0;background:none;display:inline-grid;place-items:center;cursor:default}
+.dg[aria-pressed="true"]{border-color:var(--accent);background:var(--glow);box-shadow:0 0 0 3px var(--glow)}
+.dg.is-sig{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.dg.is-not{opacity:.45;border-style:dashed;background:transparent}
+.dg:disabled{cursor:default}
+.dg.m-first{outline:3px solid var(--ok);outline-offset:2px}
+.dg.m-kept{background:var(--glow)}
+.dg.m-last{background:var(--accent);color:var(--accent-ink);border:3px solid var(--ink)}
+.dg.m-next{border:3px dashed var(--pos);background:var(--warn-soft)}
+.dg.m-last::after{content:"last kept";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink);opacity:.9}
+.dg.m-next::after{content:"decider";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink)}
+.dtask{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;margin-top:8px}
+.dtask.done{border-color:var(--ok)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.bignum{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.06em;margin-right:24px}
+.ambz{display:inline-block;border:2px dashed var(--muted);border-radius:6px;padding:0 3px;margin:0 1px;opacity:.75}
+.steplist{margin:14px 0 0;padding-left:22px;display:grid;gap:4px}
+.upbadge{display:inline-block;background:var(--ok);color:var(--particle-edge);font-weight:900;border-radius:6px;padding:0 6px}
+.okcard{border-color:var(--ok)!important}
+.cols{font-family:var(--mono);font-size:1.35rem;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-grid;gap:2px;justify-self:start}
+.crow{display:flex}.crow.res{border-top:2px solid var(--ink);margin-top:4px;padding-top:4px}
+.cop{width:1.4em;color:var(--muted)}
+.cc{width:.9em;text-align:center}.cc.dot{width:.5em}
+.cc.hit{background:var(--accent);color:var(--accent-ink);border-radius:4px}
+.cc.beyond{opacity:.35;text-decoration:line-through}
+.tbl4{border-collapse:collapse;font-size:.92rem;justify-self:start}.tbl4 th,.tbl4 td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}.tbl4 th.eq{font-family:var(--mono);font-size:1.05rem}.tbl4 select{min-width:64px}.tbl4 select.no{border-color:var(--no);outline:2px solid var(--no)}
+.prem{background:var(--bg2);border-radius:8px;padding:8px 10px;margin-top:8px;display:grid;gap:2px}
+.sortrow .chips button{font-size:.8rem}
+.calcpanel{position:fixed;right:16px;bottom:16px;width:320px;max-height:calc(100vh - 32px);overflow:auto;z-index:40;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 18px 50px var(--shadow,rgba(0,0,0,.4));padding:12px;display:grid;gap:8px}
+.calcpanel>*{min-width:0}
+@media (max-width:560px){.calcpanel{left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);bottom:8px;max-height:70vh}.calcout{font-size:1.35rem}.ck{height:40px}}
+.calcin{font-family:var(--mono);font-size:1.05rem;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.calcout{font-family:var(--mono);font-size:1.7rem;font-weight:700;text-align:right;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:2.2em;overflow-x:auto;white-space:nowrap}
+.calcout.err{color:var(--no);font-size:1rem}
+.calckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ck{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:1.05rem;cursor:pointer}
+.ck:hover{border-color:var(--accent)}.ck.op{color:var(--accent)}.ck.eq{grid-column:span 2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.calchist{display:grid;gap:4px;max-height:150px;overflow:auto}
+.ch{display:flex;justify-content:space-between;gap:8px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-family:var(--mono);font-size:.82rem;color:var(--ink);cursor:pointer}
+.ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch b{white-space:nowrap}
+@media print{#printReport button.dg{display:inline-grid!important;place-items:center}#printReport .dg.is-sig{background:#ddd!important;color:#000!important}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bin{min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start}.bin>b{text-align:center;letter-spacing:.08em}.bin.over{border-color:var(--accent);background:var(--glow)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sitem{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel2);display:grid;gap:4px;cursor:grab;min-width:150px}.sitem.okq{border-color:var(--ok)}.sitem.noq{border-color:var(--no)}.emo{font-size:1.6rem}.sbtns{display:flex;gap:4px;flex-wrap:wrap}
+.sims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.simfig{margin:0;display:grid;justify-items:center;gap:4px}.simfig svg{width:100%;height:auto;background:var(--panel2);border-radius:10px}.simfig figcaption{display:grid;justify-items:center;text-align:center}
+.ptbl{border-collapse:collapse;width:100%}.ptbl th,.ptbl td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.ptbl select{width:100%;min-width:150px}.ptbl select.ok{border-color:var(--ok)}.ptbl select.no{border-color:var(--no);outline:2px solid var(--no)}.tblwrap{overflow-x:auto}
+.draws{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.drawbox{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;justify-items:start}.drawbox.okq{border-color:var(--ok)}.drawbox svg{width:100%;max-width:260px;height:auto;touch-action:none;cursor:crosshair}
+.pdiag{width:100%;height:auto}.pdiag text{font-family:var(--body)}.slot{cursor:pointer}.slot:focus{outline:none}.slot:focus rect{stroke-width:4}.slot.pre{cursor:default}
+.pbanner{font-weight:900;color:var(--accent);min-height:1.4em;font-size:1.1rem;margin:0}
+.found{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.found li{border:1px dashed var(--line);border-radius:8px;padding:6px 8px;font-weight:700;color:var(--muted)}.found li.yes{border-style:solid;border-color:var(--ok);color:var(--ink)}
+.sort4{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.s4{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}.s4.okq{border-color:var(--ok)}.s4.noq{border-color:var(--no)}
+.eflow{stroke-dasharray:12 8;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-20}}body.still .eflow{animation:none}
+.mini5{display:grid;justify-items:center;gap:2px;width:130px}.model{width:100%;height:auto}
+.ntag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--glow);border:1px solid var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;font-family:var(--body)}
+.bal{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.seg{cursor:pointer}.seg:focus{outline:none}.xrows{display:grid;gap:6px}
+.wide>.stack,.wide>.note{align-self:start}
+@media (max-width:700px){.sims{grid-template-columns:1fr}.bins{grid-template-columns:1fr}.simfig svg{max-width:300px}}
+@media print{#printReport .sims svg{max-height:180px}#printReport .ntag{border:1px solid #888}}
+#printReport{display:none}
+.prpanel{margin-top:14px;border:1px solid var(--accent);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+@media print{
+ body.printing>*{display:none!important}
+ body.printing>#printReport{display:block!important}
+ body.printing{background:#fff!important;padding:0!important;font-size:10.5pt}
+ #printReport{color:#111}
+ #printReport button,#printReport input[type=range],#printReport [data-hint]{display:none!important}
+ #printReport button.term{display:inline!important;color:inherit;text-decoration:none;padding:0;border:0;background:none}
+ #printReport .chips button[aria-pressed="true"],#printReport .tchips button[aria-current="true"]{display:inline-flex!important;border:1px solid #333!important;box-shadow:none!important}
+ #printReport .pr-mod{break-before:page}
+ #printReport .card,#printReport .stage{background:#fff!important;border:1px solid #bbb!important;box-shadow:none!important}
+ #printReport .fq,#printReport fieldset,#printReport .ro,#printReport svg,#printReport .pr-fig,#printReport table,#printReport .note{break-inside:avoid}
+ #printReport .wide,#printReport .grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+ #printReport svg.big{max-height:300px}
+ #printReport textarea{border:1px solid #888;min-height:0;height:auto;white-space:pre-wrap}
+ #printReport .pr-cover h1{font-size:22pt;margin:4px 0 10px}
+ #printReport .pr-tag{font-family:var(--mono);font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:6px}
+ #printReport table.pr-info,#printReport table.pr-status{width:100%;border-collapse:collapse;margin:8px 0}
+ #printReport table.pr-info th,#printReport table.pr-info td,#printReport table.pr-status th,#printReport table.pr-status td{border:1px solid #999;padding:5px 8px;text-align:left}
+ #printReport table.pr-info td{min-width:140px}
+ #printReport .pr-rep{white-space:pre-wrap;font-family:var(--mono);font-size:9pt;border:1px solid #999;padding:8px;border-radius:6px}
+ #printReport .pr-sign{margin-top:24px}
+ #printReport .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #printReport .pr-fig{margin:0;border:1px solid #bbb;border-radius:6px;padding:6px;display:grid;gap:4px;justify-items:center}
+ #printReport .pr-fig svg{max-width:100%;max-height:150px}
+ @page{margin:12mm}
+}
+</style>
+
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Describing matter · Interactive lesson</p><h1>Lesson 102: Describing Matter</h1>
+    <p class="sub">The interactive particle lab</p></div>
+  <div class="tools">
+    <select id="modeSel" hidden aria-hidden="true"><option value="45">45</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="printBtn" aria-expanded="false">PRINT</button>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How do the arrangement and movement of particles explain the states of matter and the energy changes that occur during phase changes?</p>
+    <p><b>Today I will</b> describe matter, investigate the three states of matter, and identify phase changes and their energy transfers.</p>
+    <p><b>So I can</b> explain how matter changes state when energy is absorbed or released.</p>
+    <div><b>I am successful when I can:</b><ol><li>Define matter, mass, and volume.</li><li>Describe solids, liquids, and gases.</li><li>Draw accurate particle diagrams for each state.</li><li>Identify all six phase changes.</li><li>Distinguish endothermic from exothermic processes.</li><li>Classify phase changes as endothermic or exothermic.</li><li>Explain what happens to particle motion, arrangement, and energy during phase changes.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-3, HS-PS3-4 · Practices: developing and using models, analyzing data, constructing explanations. Modules 102.1–102.5 follow the Lesson 102 guided notes.</p></div></details>
+  <div class="prpanel" id="prPanel" hidden></div>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+
+/* ---------- state ---------- */
+const KEY='describing-matter-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,
+ m1:{sort:{},bal:null,balUsed:false,fill:40,filled:false,balloon:false,def:{},defOK:{}},
+ m2:{shape:'std',shapes:{},push:0,pist:0,tbl:{},tblChk:false,tblOK:false,draw:{s:[],l:[],g:[]},drawOK:{},tool:'add',cmp:false},
+ m3:{T:-20,found:{},lab:{},pick:null,labChk:false,dry:false,frost:false,last:''},
+ m4:{did:{},sort:{},dir:{},q4:'',q4OK:false,sys:'ice',flow:null},
+ m5:{cls:{},sel:null,seg:{},segSel:null,q:{}},
+ m6:{a:{},sub:false,res:null,first:null},name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+const mcOK=(q,st,k)=>st[k]!=null&&q.o[st[k]][1];
+
+/* ---------- exact decimal engine (BigInt; no binary floating point) ---------- */
+const SUPN={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+const normIn=t=>String(t==null?'':t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>SUPN[c]).replace(/[\s,]+/g,'').replace(/[−–]/g,'-').replace(/[×xX*·]/g,'x');
+function parseNum(t){const s=normIn(t);if(!s)return null;const m=s.match(/^([+-]?)(\d*\.?\d*)(?:(?:x10\^?|[eE])([+-]?\d+))?$/);if(!m||!/\d/.test(m[2]))return null;return {neg:m[1]==='-',mant:m[2],exp:m[3]!=null?parseInt(m[3],10):0,sci:m[3]!=null}}
+function toDec(p){let [ip,fp='']=p.mant.split('.');ip=ip||'0';let digits=(ip+fp).replace(/^0+(?=\d)/,'');let s=fp.length-p.exp,n=BigInt(digits||'0');if(s<0){n*=10n**BigInt(-s);s=0}return {n:p.neg?-n:n,s}}
+const D=t=>{const p=parseNum(t);return p?toDec(p):null};
+const P10=k=>10n**BigInt(k);
+function align(a,b){const s=Math.max(a.s,b.s);return [a.n*P10(s-a.s),b.n*P10(s-b.s),s]}
+const dAdd=(a,b)=>{const [x,y,s]=align(a,b);return {n:x+y,s}},dSub=(a,b)=>{const [x,y,s]=align(a,b);return {n:x-y,s}},dMul=(a,b)=>({n:a.n*b.n,s:a.s+b.s});
+const dDiv=(a,b)=>({n:(a.n*P10(b.s+40))/(b.n*P10(a.s)),s:40});
+const dEq=(a,b)=>{const [x,y]=align(a,b);return x===y};
+const dAbs=a=>({n:a.n<0n?-a.n:a.n,s:a.s});
+function dRound(a,place){if(place>=a.s)return {n:a.n*P10(place-a.s),s:place};const f=P10(a.s-place);let q=a.n/f;const r=a.n%f,ar=r<0n?-r:r;if(ar*2n>=f)q+=a.n<0n?-1n:1n;return place>=0?{n:q,s:place}:{n:q*P10(-place),s:0}}
+function msd(a){const d=(a.n<0n?-a.n:a.n).toString();return d.length-1-a.s}
+function roundSig(a,k){if(a.n===0n)return {dec:{n:0n,s:Math.max(0,k-1)},place:Math.max(0,k-1)};let place=k-1-msd(a),r=dRound(a,place);if(r.n!==0n&&msd(r)>msd(a)){place-=1;r=dRound(r,place)}return {dec:r,place}}
+function dStr(a){const neg=a.n<0n;let d=(neg?-a.n:a.n).toString();if(a.s>0){d=d.padStart(a.s+1,'0');d=d.slice(0,-a.s)+'.'+d.slice(-a.s)}return (neg?'-':'')+d}
+const SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const supStr=n=>String(n).split('').map(c=>SUPS[c]).join('');
+function sciStr(a,k){const r=roundSig(a,k).dec,neg=r.n<0n,e=r.n===0n?0:msd(r);let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';d=d.padEnd(k,'0').slice(0,k);return (neg?'−':'')+d[0]+(k>1?'.'+d.slice(1):'')+' × 10'+supStr(e)}
+/* best display of a value rounded to k sig figs (scientific notation when trailing zeros would be ambiguous) */
+function fmtSig(a,k){const {dec,place}=roundSig(a,k);if(place>0)return dStr(dec).replace('-','−');const s=dStr(dec);if(place===0&&!/0$/.test(s.replace('-','')))return s.replace('-','−');return sciStr(a,k)}
+const fmtPlace=(a,place)=>dStr(dRound(a,place)).replace('-','−');
+/* significant figures of a typed number */
+function sigOf(t){const p=parseNum(t);if(!p)return null;const m=p.mant,hasDot=m.includes('.'),ds=m.replace('.',''),first=ds.search(/[1-9]/),fp=(m.split('.')[1]||'');
+ const dp=fp.length-p.exp;if(first<0){const c=Math.max(1,fp.length);return {min:c,max:c,amb:false,dp,sci:p.sci,p}}
+ let last=ds.length-1;if(!hasDot)while(last>first&&ds[last]==='0')last--;const min=last-first+1,max=hasDot?min:ds.length-first;return {min,max,amb:max>min,dp,sci:p.sci,p}}
+const PLACE={'-2':'hundreds place','-1':'tens place','0':'ones place','1':'tenths place','2':'hundredths place','3':'thousandths place','4':'ten-thousandths place'};
+const placeName=p=>PLACE[p]||(p+' decimal places');
+const sfWord=n=>n+' significant figure'+(n===1?'':'s');
+/* grade a typed answer. spec: {sig:k} | {dp:place} ; exact = unrounded true value (Dec) */
+function grade(input,exact,spec,opt={}){const si=sigOf(input);if(!si)return {ok:false,kind:'format',msg:'Enter a number such as 4.57, 0.0068, or 3.5 × 10³ (you can type 3.5x10^3).'};
+ const v=toDec(si.p),target=spec.sig!=null?roundSig(exact,spec.sig).dec:dRound(exact,spec.dp),best=spec.sig!=null?fmtSig(exact,spec.sig):fmtPlace(exact,spec.dp);
+ const valOK=dEq(v,target),precOK=spec.sig!=null?(si.min<=spec.sig&&spec.sig<=si.max):(si.dp===spec.dp);
+ if(opt.needSci===true&&!si.sci)return {ok:false,kind:'form',msg:'Write this answer in scientific notation (for example 4.5 × 10³).'};
+ if(opt.needSci===false&&si.sci)return {ok:false,kind:'form',msg:'Write this answer in standard (ordinary) form, not scientific notation.'};
+ if(valOK&&precOK){if(si.amb&&spec.sig!=null&&(S.level===4||opt.strictAmb))return {ok:false,kind:'precision',msg:`${input} is ambiguous: its trailing zeros may or may not be significant. Write ${best} to show exactly ${sfWord(spec.sig)}.`};
+  return {ok:true,amb:si.amb&&spec.sig!=null,best,msg:si.amb&&spec.sig!=null?`Correct value. Tip: ${best} shows the precision without ambiguous zeros.`:''}}
+ const desc=si.amb?`${si.min}–${si.max} significant figures (ambiguous)`:sfWord(si.min);
+ const precMsg=spec.sig!=null?`Right digits, wrong precision: your answer has ${desc}, but it needs ${sfWord(spec.sig)}.${opt.why?' '+opt.why:''}`:`Right digits, wrong precision: your answer goes to the ${placeName(si.dp)}, but it must be rounded to the ${placeName(spec.dp)}.${opt.why?' '+opt.why:''}`;
+ if(valOK)return {ok:false,kind:'precision',msg:precMsg+(spec.sig!=null&&si.max<spec.sig?' Don’t drop zeros that show precision.':'')};
+ const extra=spec.sig!=null?si.min-spec.sig:si.dp-spec.dp;
+ if(dEq(v,exact)||(extra>=3&&si.dp>=0&&dEq(v,dRound(exact,si.dp))))return {ok:false,kind:'unrounded',msg:'That is the full calculator display. Round it to show only the precision the measurements justify.'};
+ const own=spec.sig!=null?(si.min===si.max?roundSig(exact,si.min).dec:null):(si.dp>=0?dRound(exact,si.dp):null);
+ if(own&&dEq(v,own))return {ok:false,kind:'precision',msg:precMsg};
+ return {ok:false,kind:'value',msg:opt.valueMsg||'The number itself is off. Recheck the arithmetic or the rounding (a discarded 5–9 rounds the last kept digit up).'}}
+/* per-character classification for the digit highlighter */
+function charKinds(str){const ch=[...str],dig=ch.map((c,i)=>/\d/.test(c)?i:-1).filter(i=>i>=0),hasDot=str.includes('.'),first=dig.find(i=>ch[i]!=='0');
+ let last=hasDot?dig[dig.length-1]:[...dig].reverse().find(i=>ch[i]!=='0');
+ return ch.map((c,i)=>{let k;if(c==='.')k='dot';else if(c==='-'||c==='−')k='sign';else if(first==null||i<first)k='lead';else if(i>last)k='amb';else if(c!=='0')k='nz';else k=dig.some(j=>j>i&&ch[j]!=='0')?'captive':'trail';return {c,k,sig:k==='nz'||k==='captive'||k==='trail'}})}
+const WHY={lead:'Leading zeros (before the first nonzero digit) are placeholders that locate the decimal point. They are not significant.',captive:'Zeros between nonzero digits (captive zeros) are always significant.',trail:'A trailing zero after a decimal point was recorded on purpose, so it is significant.',amb:'Trailing zeros in a whole number with no decimal point are ambiguous: they may or may not have been measured.',dot:'The decimal point is not a digit. Only digits can be significant.',nz:'All nonzero digits are significant.'};
+
+/* ---------- glossary (Lesson 102) ---------- */
+const GL=[['matter','Anything that has mass and occupies space (has volume).','rock, water, air, steam'],
+ ['mass','A measure of the amount of matter in an object. Measured in grams with a balance.','48.20 g'],
+ ['volume','The amount of space an object or substance occupies. Measured in mL, L, or cm³.','40 mL'],
+ ['solid','Definite shape and definite volume. Particles are close together in relatively fixed positions and vibrate in place.','ice, iron, salt'],
+ ['liquid','Takes the shape of its container but has a definite volume. Particles are close together and slide past each other.','water, mercury'],
+ ['gas','No definite shape or volume: it expands to fill its container. Particles are far apart and move rapidly and randomly.','oxygen, nitrogen'],
+ ['phase change','A physical change from one state of matter to another. The particles stay the same substance.','melting, boiling'],
+ ['vaporization','Liquid → gas. Includes evaporation (at the surface) and boiling (throughout the liquid).','water → steam'],
+ ['sublimation','Solid → gas directly, with no liquid stage.','dry ice (CO₂) at 1 atm'],
+ ['deposition','Gas → solid directly, with no liquid stage.','frost forming on a cold window'],
+ ['endothermic','A process that absorbs energy from its surroundings: energy flows surroundings → system.','melting ice'],
+ ['exothermic','A process that releases energy to its surroundings: energy flows system → surroundings.','freezing water, burning fuel'],
+ ['system','The part being studied (for example, the ice cube).','the ice'],
+ ['surroundings','Everything outside the system that can exchange energy with it.','the air and your hand'],
+ ['temperature','A measure of the average kinetic energy of the particles. It stays constant during a phase change of a pure substance.','0 °C while ice melts'],
+ ['physical change','A change in form or state that does not make a new substance. Phase changes are physical changes.','ice → water']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div class="eq">${g[2]}</div></div>`;
+ $$('#gloss [data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+/* ==== MODULES ==== */
+/* ---------- particle engine (same particles keep their identity) ---------- */
+const R=9,DIA=18;let SIMS=[],RAF=null;
+function stopAnim(){if(RAF){cancelAnimationFrame(RAF);RAF=null}SIMS=[]}
+function loop(t){SIMS=SIMS.filter(s=>document.body.contains(s.svg));if(!SIMS.length){RAF=null;return}SIMS.forEach(s=>stepSim(s,t));RAF=requestAnimationFrame(loop)}
+function startLoop(){if(!RAF&&!still()&&SIMS.length)RAF=requestAnimationFrame(loop)}
+function lattice(s){const cols=6,w=cols*(DIA+1),x0=s.box.x+(s.box.w-w)/2+R+.5,yb=s.box.y+s.box.h-R-1;return Array.from({length:s.n},(_,i)=>({x:x0+(i%cols)*(DIA+1),y:yb-Math.floor(i/cols)*(DIA+1)}))}
+const latTop=s=>{const L=lattice(s);return Math.min(...L.map(p=>p.y))-R};
+function frameInner(s){const b=s.box;let f=`<path d="M${b.x},${b.y-6} L${b.x},${b.y+b.h} L${b.x+b.w},${b.y+b.h} L${b.x+b.w},${b.y-6}" fill="none" stroke="var(--muted)" stroke-width="3"/>`;if(s.pistonOn)f+=`<rect class="piston" x="${b.x+2}" y="${f1(s.top-10)}" width="${b.w-4}" height="10" rx="2" fill="var(--muted)"/><rect class="rod" x="${b.x+b.w/2-4}" y="0" width="8" height="${f1(Math.max(0,s.top-10))}" fill="var(--muted)"/>`;return f}
+function setVel(p,v){const a=Math.random()*6.283;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}
+function setMode(s,mode){if(mode==='gas'&&s.mode!=='gas')s.parts.forEach(p=>setVel(p,2.2));s.mode=mode;if(still()){for(let i=0;i<220;i++)stepSim(s,i*16);}}
+function newSim(svg,box,mode,opt={}){const s={svg,box,mode:'solid',n:opt.n||24,top:box.y,reqTop:null,pistonOn:!!opt.piston,speed:opt.speed||1,col:opt.col||'var(--pt)',parts:[]};
+ lattice(s).forEach(q=>s.parts.push({x:q.x,y:q.y,vx:0,vy:0,ph:Math.random()*6.283}));
+ if(mode==='gas')s.parts.forEach(p=>{p.x=box.x+R+Math.random()*(box.w-DIA);p.y=box.y+R+Math.random()*(box.h-DIA);setVel(p,2.2)});
+ s.mode=mode;svg.innerHTML=`<g class="frame">${frameInner(s)}</g>`+s.parts.map(p=>`<circle class="pt" r="${R}" cx="${f1(p.x)}" cy="${f1(p.y)}" fill="${s.col}" stroke="var(--particle-edge)" stroke-width="1"/>`).join('')+(opt.extra||'');
+ s.els=[...svg.querySelectorAll('circle.pt')];s.fr=svg.querySelector('.frame');
+ if(still()||mode==='liquid')for(let i=0;i<(still()?260:90);i++)stepSim(s,i*16);
+ SIMS.push(s);startLoop();return s}
+function stepSim(s,t){const b=s.box,P=s.parts,k=s.speed;
+ if(s.reqTop!=null){const lim=s.mode==='solid'?latTop(s)-1:s.mode==='liquid'?Math.min(...P.map(p=>p.y))-R-1:b.y+b.h*.62;s.top=Math.min(s.reqTop,lim)}else s.top=b.y;
+ if(s.mode==='solid'){const L=lattice(s),a=1.3*k;P.forEach((p,i)=>{p.x+=(L[i].x+Math.sin(t/85*k+p.ph)*a-p.x)*.18;p.y+=(L[i].y+Math.cos(t/75*k+p.ph*1.3)*a-p.y)*.18;p.vx=p.vy=0})}
+ else{const liq=s.mode==='liquid';P.forEach(p=>{if(liq){p.vx+=(Math.random()-.5)*.6*k;p.vy+=(Math.random()-.5)*.6*k+.14;p.vx*=.9;p.vy*=.9}else{const sp=Math.hypot(p.vx,p.vy)||.01,tg=2.2*k,f=1+(tg/sp-1)*.05;p.vx*=f;p.vy*=f}
+   p.x+=p.vx;p.y+=p.vy;if(p.x<b.x+R+1){p.x=b.x+R+1;p.vx=Math.abs(p.vx)}if(p.x>b.x+b.w-R-1){p.x=b.x+b.w-R-1;p.vx=-Math.abs(p.vx)}if(p.y<s.top+R+1){p.y=s.top+R+1;p.vy=Math.abs(p.vy)}if(p.y>b.y+b.h-R-1){p.y=b.y+b.h-R-1;p.vy=-Math.abs(p.vy)*(liq?.3:1)}});
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d<DIA&&d>.01){const o=(DIA-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;c.x+=ux*o;c.y+=uy*o;if(!liq){const rv=(c.vx-a.vx)*ux+(c.vy-a.vy)*uy;if(rv<0){a.vx+=rv*ux;a.vy+=rv*uy;c.vx-=rv*ux;c.vy-=rv*uy}}}}}
+ s.els.forEach((e,i)=>{e.setAttribute('cx',f1(P[i].x));e.setAttribute('cy',f1(P[i].y))});
+ if(s.pistonOn){const pr=s.fr.querySelector('.piston'),rod=s.fr.querySelector('.rod');if(pr){pr.setAttribute('y',f1(s.top-10));rod.setAttribute('height',f1(Math.max(0,s.top-10)))}}}
+/* static particle models (for compare, mini diagrams, assessment) */
+function seeded(seed){let x=seed>>>0||1;return ()=>{x=(Math.imul(x,1103515245)+12345)>>>0;return (x>>>8)/16777216}}
+function modelPts(state,w,h,n,seed){const rnd=seeded(seed||7),r=w/22,d=r*2,pts=[];
+ if(state==='solid'){const cols=Math.min(6,Math.floor((w-4)/(d+1)));for(let i=0;i<n;i++)pts.push([(w-cols*(d+1))/2+r+(i%cols)*(d+1),h-r-1-Math.floor(i/cols)*(d+1)])}
+ else if(state==='liquid'){const per=Math.floor((w-4)/(d+.5));for(let i=0;i<n;i++){const row=Math.floor(i/per),c=i%per;pts.push([4+r+c*(d+.5)+(row%2?r*.5:0)+(rnd()-.5)*r*.5,h-r-1-row*(d*.88)-(rnd())*r*.3])}}
+ else{let tries=0;while(pts.length<Math.min(n,10)&&tries<500){tries++;const x=r+rnd()*(w-d),y=r+rnd()*(h-d);if(pts.every(([a,b])=>Math.hypot(a-x,b-y)>d*2.4))pts.push([x,y])}}
+ return {pts,r}}
+function modelSVG(state,w,h,opt={}){const m=modelPts(state,w,h,opt.n||18,opt.seed||11);return `<svg viewBox="0 0 ${w} ${h}" class="model" role="img" aria-label="${opt.label||state+' particle model'}"><rect x="1" y="1" width="${w-2}" height="${h-2}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${m.pts.map(([x,y])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(m.r)}" fill="${opt.col||'var(--pt)'}" stroke="var(--particle-edge)" stroke-width=".8"/>`).join('')}${opt.motion&&state!=='solid'?m.pts.slice(0,4).map(([x,y],i)=>`<path d="M${f1(x+m.r)},${f1(y)} l${state==='gas'?14:7},${i%2?-5:4}" stroke="var(--muted)" stroke-width="1.2" fill="none" marker-end="url(#ah)"/>`).join(''):''}</svg>`}
+const fbP=f=>`<p class="fb ${f&&f[0]?'ok':'no'}" aria-live="polite">${f?esc(f[1]):''}</p>`;
+const notesTag=t=>`<span class="ntag">📝 Guided notes ${t}</span>`;
+
+/* ---------- 102.1 Matter ---------- */
+const SORT1=[['rock','Rock','🪨',1,'A rock has mass and takes up space.'],['water','Water','💧',1,'Liquid water has mass and fills a volume.'],['air','Air','🌬️',1,'Air is a mixture of gases. It has mass and occupies space (think of an inflated balloon).'],['light','Light','💡',0,'Light is energy. It has no mass and takes up no space.'],['sound','Sound','🔊',0,'Sound is energy carried by vibrations through matter; the sound itself is not matter.'],['steam','Steam','♨️',1,'Steam is water in the gas state. Same substance, still matter.']];
+const BAL1={rock:['Rock','48.20'],beaker:['Beaker of water','125.40'],marble:['Glass marble','5.62']};
+const DEF1={a:{q:'1a. Define matter.',test:t=>/mass/i.test(t)&&/(space|volume|room|place)/i.test(t),hint:'Matter has two essential characteristics: it has ___ and it takes up ___.'},
+ b:{q:'1b. Define mass.',test:t=>/(amount|quantity|how much|measure)/i.test(t)&&/(matter|stuff|material)/i.test(t),hint:'Mass is a measure of the amount of ___ in an object.'},
+ c:{q:'1c. Define volume.',test:t=>/(space|room)/i.test(t),hint:'Volume is the amount of ___ an object or substance occupies.'}};
+const m1Done=()=>SORT1.every(x=>S.m1.sort[x[0]]===x[3])&&S.m1.balUsed&&S.m1.filled&&S.m1.balloon&&['a','b','c'].every(k=>S.m1.defOK[k]);
+let fb1={};
+function balSVG(item){const lit='#7dfc9f',v=item?BAL1[item][1]:'0.00',obj=item==='rock'?'<path d="M112,92 L120,70 L150,62 L178,70 L188,92 Z" fill="#8a7f74" stroke="var(--particle-edge)"/>':item==='beaker'?'<path d="M122,92 L122,46 L178,46 L178,92 Z" fill="var(--glassfill,rgba(150,190,255,.08))" stroke="var(--muted)" stroke-width="2"/><rect x="124" y="58" width="52" height="33" fill="var(--water)"/>':item==='marble'?'<circle cx="150" cy="82" r="10" fill="#9fd3c7" stroke="var(--particle-edge)"/>':'';
+ return `<svg viewBox="0 0 300 180" class="bal" role="img" aria-label="Digital balance reading ${v} grams">${obj}<rect x="135" y="98" width="30" height="14" fill="var(--muted)"/><rect x="60" y="92" width="180" height="8" rx="3" fill="var(--muted)"/><rect x="20" y="110" width="260" height="62" rx="12" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/><rect x="40" y="122" width="152" height="38" rx="5" fill="#08140d"/><text x="170" y="149" text-anchor="end" font-family="var(--mono)" font-size="22" font-weight="700" fill="${lit}">${v}</text><text x="176" y="149" font-family="var(--mono)" font-size="12" fill="${lit}">g</text></svg>`}
+function cylSVG1(v){const Y=x=>200-x*1.7;let s=`<rect x="60" y="20" width="60" height="182" fill="var(--glassfill,rgba(150,190,255,.07))" stroke="var(--muted)" stroke-width="2"/><rect x="40" y="202" width="100" height="8" rx="3" fill="var(--muted)"/><path d="M62,${f1(Y(v)-3)} Q90,${f1(Y(v)+3)} 118,${f1(Y(v)-3)} L118,200 L62,200 Z" fill="var(--water)"/>`;for(let x=0;x<=100;x+=5)s+=`<line x1="62" y1="${f1(Y(x))}" x2="${x%10?72:80}" y2="${f1(Y(x))}" stroke="var(--ink)" stroke-width="${x%10?.8:1.4}"/>${x%20===0?`<text x="56" y="${f1(Y(x)+4)}" text-anchor="end" font-size="10" fill="var(--ink)">${x}</text>`:''}`;return `<svg viewBox="0 0 170 220" style="width:100%;max-width:170px" role="img" aria-label="Graduated cylinder holding ${v} mL of water">${s}<text x="128" y="${f1(Y(v)+4)}" font-size="11" fill="var(--accent)">← ${v} mL</text></svg>`}
+function m1(){const st=S.m1,f=fb1,unsorted=SORT1.filter(x=>st.sort[x[0]]==null);
+ const card=x=>{const v=st.sort[x[0]],ok=v===x[3];return `<div class="sitem ${v!=null?(ok?'okq':'noq'):''}" draggable="true" data-si="${x[0]}"><span class="emo" aria-hidden="true">${x[2]}</span><b>${x[1]}</b><span class="sbtns"><button class="btn ghost sm" data-s1="${x[0]}" data-v="1" aria-pressed="${v===1}">Matter</button><button class="btn ghost sm" data-s1="${x[0]}" data-v="0" aria-pressed="${v===0}">Not matter</button></span>${v!=null?`<small>${ok?'✓ ':'✗ '}${ok?x[4]:'Think again: does it have mass and take up space?'}</small>`:''}</div>`};
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">102.1 · 5 min</p><h2>102.1 Matter</h2><p>What counts as matter? Sort each item, then measure mass and volume.</p></div></div>
+ <div class="card"><h3>Matter or not matter?</h3><p class="small">Drag each card into a bin, or use its buttons.</p>
+  <div class="bins"><div class="bin" data-bin="1"><b>MATTER</b>${SORT1.filter(x=>st.sort[x[0]]===1).map(card).join('')}</div><div class="bin" data-bin="0"><b>NOT MATTER</b>${SORT1.filter(x=>st.sort[x[0]]===0).map(card).join('')}</div></div>
+  ${unsorted.length?`<div class="tray">${unsorted.map(card).join('')}</div>`:''}</div>
+ <div class="grid2"><div class="card"><h3>Definitions</h3><p><b>${T('matter','Matter')}:</b> anything that has mass and occupies space.</p><p><b>${T('mass','Mass')}:</b> a measure of the amount of matter in an object.</p><p><b>${T('volume','Volume')}:</b> the amount of space occupied by an object or substance.</p>
+  <div class="note mis small"><b>Misconceptions:</b> gases are matter: they have mass and take up space. And matter doesn’t disappear when it evaporates; it becomes a gas.</div></div>
+ <div class="card"><h3>Investigation A: mass</h3><div class="chips">${Object.entries(BAL1).map(([k,v])=>`<button data-b1="${k}" aria-pressed="${st.bal===k}">${v[0]}</button>`).join('')}<button data-b1="" ${st.bal?'':'disabled'}>Clear pan</button></div>${balSVG(st.bal)}<p class="small">${st.bal?`The balance shows the mass of the ${BAL1[st.bal][0].toLowerCase()} in grams: <b>${BAL1[st.bal][1]} g</b>.`:'Place an object on the balance.'}</p></div></div>
+ <div class="grid2"><div class="card"><h3>Investigation B: volume of a liquid</h3><div class="row" style="align-items:center"><div style="flex:0 0 160px">${cylSVG1(st.fill)}</div><div class="stack" style="flex:1 1 180px"><label class="fld">Add or pour out water: <b>${st.fill} mL</b><input type="range" id="fill1" min="0" max="100" step="5" value="${st.fill}"></label><p class="small">The water takes up more space as you add more: its volume (mL) grows.</p></div></div></div>
+  <div class="card"><h3>Gases take up space too</h3><div class="row" style="align-items:center"><svg viewBox="0 0 200 200" style="width:180px" role="img" aria-label="${st.balloon?'Inflated':'Deflated'} balloon"><ellipse cx="100" cy="${st.balloon?88:150}" rx="${st.balloon?62:16}" ry="${st.balloon?74:20}" fill="var(--accent)" opacity=".75" stroke="var(--particle-edge)"/><path d="M100,${st.balloon?162:170} l-6,10 h12 z" fill="var(--accent)"/><line x1="100" y1="${st.balloon?172:180}" x2="100" y2="198" stroke="var(--muted)"/>${st.balloon?Array.from({length:10},(_,i)=>`<circle cx="${f1(100+Math.cos(i*2.4)*(18+i*3.5))}" cy="${f1(88+Math.sin(i*2.4)*(20+i*4))}" r="4" fill="var(--pt)" stroke="var(--particle-edge)" stroke-width=".6"/>`).join(''):''}</svg>
+   <div class="stack" style="flex:1 1 180px"><button class="btn sm" id="blow1" style="justify-self:start">${st.balloon?'Let the air out':'Inflate the balloon'}</button><p class="small">${st.balloon?'The air particles inside push the balloon outward: air occupies about 2 L of space here. Gases are matter.':'Blow air into the balloon and watch it take up space.'}</p></div></div></div></div>
+ <div class="card"><h3>Your definitions ${notesTag('1a–1c')}</h3><p class="small">Write each definition in your own words.</p>
+  ${Object.entries(DEF1).map(([k,d])=>`<label class="fld"><span>${d.q}${st.defOK[k]?' ✓':''}</span><textarea data-d1="${k}" style="min-height:48px;font-family:var(--body)" ${st.defOK[k]?'readonly class="ok"':''}>${esc(st.def[k]||'')}</textarea></label>${f[k]?fbP(f[k]):''}`).join('')}
+  <button class="btn sm" id="defChk" style="justify-self:start">Check definitions</button></div></section>`}
+function m1w(){const st=S.m1,rr=()=>show('m1',true);
+ const put=(k,v)=>{st.sort[k]=v;save();rr()};
+ $$('[data-s1]').forEach(b=>b.onclick=()=>put(b.dataset.s1,+b.dataset.v));
+ $$('[data-si]').forEach(c=>c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.si)});
+ $$('[data-bin]').forEach(bn=>{bn.ondragover=e=>{e.preventDefault();bn.classList.add('over')};bn.ondragleave=()=>bn.classList.remove('over');bn.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),+bn.dataset.bin)}});
+ $$('[data-b1]').forEach(b=>b.onclick=()=>{st.bal=b.dataset.b1||null;if(st.bal)st.balUsed=true;save();rr()});
+ const fl=$('#fill1');fl.oninput=()=>{st.fill=+fl.value;st.filled=true;save()};fl.onchange=rr;
+ $('#blow1').onclick=()=>{st.balloon=!st.balloon;save();rr()};
+ $$('[data-d1]').forEach(t=>t.oninput=()=>{st.def[t.dataset.d1]=t.value;save()});
+ $('#defChk').onclick=()=>{Object.entries(DEF1).forEach(([k,d])=>{if(st.defOK[k])return;const t=(st.def[k]||'').trim();if(t.split(/\s+/).length<3)fb1[k]=[false,'Write a full phrase. '+(S.level<=2?d.hint:'')];else if(d.test(t)){st.defOK[k]=true;fb1[k]=[true,'✓ Good definition.']}else fb1[k]=[false,'Not quite. Hint: '+d.hint]});save();rr()}}
+
+/* ---------- 102.2 States of matter ---------- */
+const STN={s:'Solid',l:'Liquid',g:'Gas'},STK={s:'solid',l:'liquid',g:'gas'};
+const SHAPES={std:{n:'Standard jar',w:170,h:150},wide:{n:'Wide, shallow dish',w:240,h:106},tall:{n:'Tall, narrow tube',w:132,h:196}};
+const PROPS=[['shape','Shape',['Definite','Takes the shape of its container','Fills its entire container']],['volume','Volume',['Definite','No definite volume (expands to fill container)']],['parts','Particles',['Close together, relatively fixed (vibrate in place)','Close together, mobile (slide past each other)','Widely spaced, mobile (fast, random motion)']],['ex','Examples',['Ice, iron, salt','Water, mercury, ethanol','Oxygen, nitrogen, helium']]];
+const TANS={s:{shape:0,volume:0,parts:0,ex:0},l:{shape:1,volume:0,parts:1,ex:1},g:{shape:2,volume:1,parts:2,ex:2}};
+const inv2=()=>Object.keys(S.m2.shapes).length>=2&&!!S.m2.pist;
+const m2Done=()=>S.m2.tblOK&&['s','l','g'].every(k=>S.m2.drawOK[k])&&inv2();
+let fb2={},M2S={};
+function boxFor(shape){const sh=SHAPES[shape];return {x:(260-sh.w)/2,y:214-sh.h,w:sh.w,h:sh.h}}
+function compPct(s){return Math.round((s.top-s.box.y)/s.box.h*100)}
+/* drawing analysis */
+function analyze(pts,state){const n=pts.length;if(n<6)return [false,'Add more particles: draw at least 6.'];
+ const nn=pts.map((p,i)=>Math.min(...pts.filter((q,j)=>j!==i).map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])))),mean=nn.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(nn.reduce((a,b)=>a+(b-mean)**2,0)/n),cv=sd/mean;
+ if(Math.min(...nn)<DIA-3)return [false,'Some particles overlap. Particles keep their size and don’t merge: move them apart slightly.'];
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),cy=ys.reduce((a,b)=>a+b,0)/n,dens=n*20*20/((bw+20)*(bh+20));
+ if(state==='g'){if(n>25)return [false,'That is a lot of particles for a gas box. Gas particles are far apart: use fewer, spread out.'];if(mean<36)return [false,'Gas particles are far apart on average. Spread them out so they don’t touch.'];if(bw<100||bh<100)return [false,'A gas fills its whole container. Spread particles throughout the box, top to bottom and side to side.'];return [true,'✓ Widely spaced particles distributed throughout the container: a gas.']}
+ if(mean>25||Math.max(...nn)>31)return [false,`${STN[state]} particles are close together: each particle should nearly touch its neighbors.`];
+ if(state==='s'){if(dens<.62)return [false,'Pack the solid particles into one compact block with no big gaps.'];if(cv>.2)return [false,'A solid’s particles sit in fixed, regular positions. Line them up in neat rows.'];return [true,'✓ Closely packed particles in fixed, orderly positions: a solid.']}
+ if(cy<100)return [false,'A liquid settles at the bottom of its container. Move the particles down.'];if(Math.max(...ys)<200-R-14)return [false,'The liquid should rest on the bottom of the container.'];if(Math.min(...ys)<34)return [false,'A liquid has a definite volume; it doesn’t fill the whole container like a gas.'];
+ return [true,cv<.07&&dens>.85?'✓ Close together at the bottom. Tip: liquid particles aren’t locked in neat rows; an irregular arrangement shows they slide past each other.':'✓ Close together, at the bottom, without a fixed arrangement: a liquid.']}
+function drawInner(k){const st=S.m2,pts=st.draw[k],ghost=S.level===1||st.cmp;let g='';
+ if(ghost){const m=modelPts(STK[k],200,200,k==='g'?10:20,k==='l'?5:3);g=m.pts.map(([x,y])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${R}" fill="none" stroke="var(--muted)" stroke-dasharray="3 3" opacity=".6"/>`).join('')}
+ return `<rect x="1" y="1" width="198" height="198" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/>${g}${pts.map(([x,y])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${R}" fill="var(--pt)" stroke="var(--particle-edge)" stroke-width="1"/>`).join('')}`}
+function m2(){const st=S.m2,f=fb2,inv=inv2();
+ const tblCell=(k,p)=>{const v=st.tbl[k+p[0]],ok=st.tblChk&&v!=null&&+v===TANS[k][p[0]];return `<td><select data-t2="${k}${p[0]}" aria-label="${p[1]} of ${STN[k].toLowerCase()}s" class="${st.tblChk?(ok?'ok':'no'):''}" ${st.tblOK?'disabled':''}><option value="">choose…</option>${p[2].map((o,i)=>`<option value="${i}" ${v!=null&&+v===i?'selected':''}>${o}</option>`).join('')}</select></td>`};
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">102.2 · 12 min</p><h2>102.2 States of matter</h2><p>Each container holds the <b>same number of particles</b> (24). Compare how they are arranged and how they move. ${S.level===1?'Labels describe each model.':''}</p></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Particle simulator</h3><div class="chips" role="group" aria-label="Container shape">${Object.entries(SHAPES).map(([k,v])=>`<button data-sh="${k}" aria-pressed="${st.shape===k}">${v.n}</button>`).join('')}</div></div>
+  <div class="sims">${['s','l','g'].map(k=>`<figure class="simfig"><svg id="sim-${k}" viewBox="0 0 260 220" role="img" aria-label="${STN[k]} particle model, 24 particles"></svg><figcaption><b>${STN[k].toUpperCase()}</b>${S.level===1?`<span class="small">${{s:'packed, vibrating in place',l:'close, sliding past each other',g:'far apart, moving fast'}[k]}</span>`:''}<span class="small muted" id="cp-${k}"></span></figcaption></figure>`).join('')}</div>
+  <div class="row"><label class="fld" style="flex:1 1 260px">Push the piston down: <b id="pv2">${st.push||0}%</b><input type="range" id="push2" min="0" max="70" step="5" value="${st.push||0}" aria-label="Piston push"></label><button class="btn ghost sm" id="pr2">Release piston</button></div>
+  <p class="small">Investigate: <b>${Object.keys(st.shapes).length>=2?'✓':'○'}</b> try at least two container shapes · <b>${st.pist?'✓':'○'}</b> push the piston. What happens to each state’s shape and volume?</p></div>
+ ${inv?`<div class="card"><h3>Fill in the table ${notesTag('2')}</h3><div class="tblwrap"><table class="ptbl"><thead><tr><th scope="col">Property</th>${['s','l','g'].map(k=>`<th scope="col">${STN[k]}s</th>`).join('')}</tr></thead><tbody>${PROPS.map(p=>`<tr><th scope="row">${p[1]}</th>${['s','l','g'].map(k=>tblCell(k,p)).join('')}</tr>`).join('')}</tbody></table></div>
+  ${st.tblOK?'<span class="badge ok">Table complete ✓</span>':'<button class="btn sm" id="tbl2" style="justify-self:start">Check table</button>'}${fbP(f.t)}</div>`:'<div class="note">Investigate with the simulator first. The notes table unlocks after you try two container shapes and push the piston.</div>'}
+ <div class="card"><h3>Draw your own particle diagrams ${notesTag('2')}</h3><p class="small">Choose a tool, then click inside a box. ${S.level===1?'Faint dashed circles show a guide you can trace.':''}</p>
+  <div class="chips" role="group" aria-label="Drawing tool">${[['add','➕ Add particle'],['move','✋ Move particle'],['del','🗑 Delete particle']].map(([k,l])=>`<button data-tool="${k}" aria-pressed="${st.tool===k}">${l}</button>`).join('')}<button data-cmp="1" aria-pressed="${!!st.cmp}">${st.cmp?'Hide model':'Compare with model'}</button></div>
+  <div class="draws">${['s','l','g'].map(k=>`<div class="drawbox ${st.drawOK[k]?'okq':''}"><b>${STN[k]}${st.drawOK[k]?' ✓':''}</b><svg id="draw-${k}" viewBox="0 0 200 200" data-dk="${k}" role="img" aria-label="Drawing box for a ${STN[k].toLowerCase()}, ${st.draw[k].length} particles. Use the buttons below to add particles with the keyboard." tabindex="0">${drawInner(k)}</svg>
+   <div class="row"><span class="small cnt">${st.draw[k].length} particles</span><button class="btn ghost sm" data-kbadd="${k}" title="Add a particle at a free spot">+ (keyboard)</button><button class="btn ghost sm" data-drst="${k}">Reset</button><button class="btn sm" data-dchk="${k}">Check</button></div>${fbP(f[k])}</div>`).join('')}</div></div>
+ <div class="grid2"><div class="note mis"><b>Misconceptions:</b> particles in a solid <b>do</b> move: they vibrate in place. Particles don’t grow when heated; their motion and spacing change.</div><div class="note mis"><b>Spacing depends on the substance:</b> liquid particles are not always farther apart than solid ones. Ice is less dense than liquid water, which is why ice floats.</div></div></section>`}
+function m2w(){const st=S.m2,rr=()=>show('m2',true);
+ const box=boxFor(st.shape);M2S={};['s','l','g'].forEach(k=>{const s=newSim($('#sim-'+k),boxFor(st.shape),STK[k],{piston:true});M2S[k]=s});
+ const applyPush=()=>{const p=(st.push||0)/100;['s','l','g'].forEach(k=>{const s=M2S[k];s.reqTop=p>0?s.box.y+s.box.h*p:null;if(still())for(let i=0;i<120;i++)stepSim(s,i*16)});$('#pv2').textContent=(st.push||0)+'%'};
+ const readout=()=>{['s','l','g'].forEach(k=>{const s=M2S[k],el=$('#cp-'+k);if(!el)return;const c=compPct(s);el.textContent=(st.push||0)>0?(k==='g'?`compressed ${c}%`:c<4||(st.push||0)>c+3?'can’t be compressed further':`compressed ${c}%`):''})};
+ applyPush();clearInterval(window.__ro2);window.__ro2=setInterval(()=>{if(!$('#cp-s')){clearInterval(window.__ro2);return}readout()},300);readout();
+ $$('[data-sh]').forEach(b=>b.onclick=()=>{st.shape=b.dataset.sh;st.shapes[st.shape]=1;st.shapes.std=1;save();rr()});
+ const pu=$('#push2');pu.oninput=()=>{st.push=+pu.value;if(st.push>=20)st.pist=1;save();applyPush()};pu.onchange=()=>{if(st.pist&&!$('#tbl2')&&inv2())rr()};
+ $('#pr2').onclick=()=>{st.push=0;pu.value=0;save();applyPush()};
+ $$('[data-t2]').forEach(x=>x.onchange=()=>{st.tbl[x.dataset.t2]=x.value===''?null:+x.value;st.tblChk=false;save()});
+ const tb=$('#tbl2');if(tb)tb.onclick=()=>{st.tblChk=true;const bad=[];['s','l','g'].forEach(k=>PROPS.forEach(p=>{if(st.tbl[k+p[0]]!==TANS[k][p[0]])bad.push(`${STN[k].toLowerCase()} ${p[1].toLowerCase()}`)}));if(!bad.length){st.tblOK=true;fb2.t=[true,'✓ Table complete. Copy it into your notes.']}else fb2.t=[false,`Recheck (red): ${bad.join(', ')}. Use the simulator: change containers and push the piston.`];save();rr()};
+ $$('[data-tool]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.tool;save();rr()});$$('[data-cmp]').forEach(b=>b.onclick=()=>{st.cmp=!st.cmp;save();rr()});
+ $$('[data-dk]').forEach(svg=>{const k=svg.dataset.dk,pts=st.draw[k],redraw=()=>{svg.innerHTML=drawInner(k)};let drag=-1;
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [clamp(q.x,R+2,198-R),clamp(q.y,R+2,198-R)]};
+  const hit=([x,y])=>pts.findIndex(([a,b])=>Math.hypot(a-x,b-y)<R+3);
+  svg.onpointerdown=e=>{const p=pt(e),h=hit(p);if(st.drawOK[k])st.drawOK[k]=false;
+   if(st.tool==='add'){if(h<0&&pts.length<40&&pts.every(([a,b])=>Math.hypot(a-p[0],b-p[1])>=DIA-2))pts.push(p)}
+   else if(st.tool==='del'){if(h>=0)pts.splice(h,1)}
+   else if(h>=0){drag=h;svg.setPointerCapture(e.pointerId)}
+   delete fb2[k];redraw();save()};
+  svg.onpointermove=e=>{if(drag<0)return;pts[drag]=pt(e);redraw()};
+  svg.onpointerup=svg.onpointercancel=()=>{drag=-1;save();const w=svg.parentElement,c=w.querySelector('.cnt'),fe=w.querySelector('.fb'),bb=w.querySelector('b');if(c)c.textContent=pts.length+' particles';if(fe){fe.textContent='';fe.className='fb'}w.classList.remove('okq');if(bb)bb.textContent=STN[k];svg.setAttribute('aria-label',`Drawing box for a ${STN[k].toLowerCase()}, ${pts.length} particles.`)}});
+ $$('[data-kbadd]').forEach(b=>b.onclick=()=>{const k=b.dataset.kbadd,pts=st.draw[k];for(let y=200-R-2;y>R;y-=DIA+1)for(let x=R+2;x<200-R;x+=DIA+1){if(pts.every(([a,c])=>Math.hypot(a-x,c-y)>=DIA)){pts.push([x,y]);save();rr();return}}});
+ $$('[data-drst]').forEach(b=>b.onclick=()=>{st.draw[b.dataset.drst]=[];st.drawOK[b.dataset.drst]=false;delete fb2[b.dataset.drst];save();rr()});
+ $$('[data-dchk]').forEach(b=>b.onclick=()=>{const k=b.dataset.dchk,[ok,msg]=analyze(st.draw[k],k);st.drawOK[k]=ok;fb2[k]=[ok,msg];save();rr()})}
+
+/* ---------- six-arrow phase diagram (102.3, 102.5, exit ticket) ---------- */
+const NODES={S:[80,320,'SOLID'],L:[300,62,'LIQUID'],G:[520,320,'GAS']};
+const ARROWS=[['S','L','melting',1],['L','S','freezing',0],['L','G','vaporization',1],['G','L','condensation',0],['S','G','sublimation',1],['G','S','deposition',0]];
+const PCN=['melting','freezing','vaporization','condensation','sublimation','deposition'],cap=w=>w[0].toUpperCase()+w.slice(1);
+const ENDO='#d97706',EXO='#7c3aed';
+function arrowGeo(a){const [x1,y1]=NODES[a[0]],[x2,y2]=NODES[a[1]],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,t=Math.min(70/Math.abs(ux||1e-9),32/Math.abs(uy||1e-9)),o=14;
+ return {x1:x1+ux*t+nx*o,y1:y1+uy*t+ny*o,x2:x2-ux*t+nx*o,y2:y2-uy*t+ny*o,lx:(x1+x2)/2+nx*44,ly:(y1+y2)/2+ny*44}}
+function diagramSVG(id,slot,opt={}){let s=`<defs><marker id="ah-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>`;
+ Object.entries(NODES).forEach(([k,[x,y,n]])=>{s+=`<rect x="${x-65}" y="${y-28}" width="130" height="56" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="18" font-weight="900" fill="var(--ink)">${n}</text>`});
+ ARROWS.forEach((a,i)=>{const g=arrowGeo(a),c=opt.color?opt.color(i):'var(--ink)',sl=slot(i);s+=`<line x1="${f1(g.x1)}" y1="${f1(g.y1)}" x2="${f1(g.x2)}" y2="${f1(g.y2)}" stroke="${c}" stroke-width="3" marker-end="url(#ah-${id})"/>`;
+  s+=`<g class="slot ${sl.cls||''}" data-slot="${i}" role="button" tabindex="0" aria-label="${sl.aria}"><rect x="${f1(g.lx-70)}" y="${f1(g.ly-15)}" width="140" height="30" rx="8" fill="${sl.fill||'var(--panel2)'}" stroke="${sl.stroke||'var(--line)'}" stroke-width="2" ${sl.dash?'stroke-dasharray="4 3"':''}/><text x="${f1(g.lx)}" y="${f1(g.ly+5)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${sl.tc||'var(--ink)'}">${sl.text}</text></g>`});
+ return `<svg id="${id}" class="pdiag" viewBox="0 0 600 385" role="group" aria-label="Phase change diagram: solid, liquid, and gas with six arrows">${s}</svg>`}
+
+/* ---------- 102.3 Phase changes ---------- */
+const PRE3=()=>S.level===1?{0:'melting',1:'freezing'}:{};
+const lab3OK=()=>ARROWS.every((a,i)=>(S.m3.lab[i]||PRE3()[i])===a[2]);
+const m3Done=()=>PCN.every(n=>S.m3.found[n])&&lab3OK()&&S.m3.labChk;
+let fb3={},PH3=null,DRY=null,FROST=null;
+const DRYT=['Watch what happens to solid CO₂ as it warms.','<b>Sublimation:</b> solid CO₂ became CO₂ gas directly. At ordinary atmospheric pressure there is no liquid CO₂ stage.'];
+const FRT=['Water vapor in the air touches very cold glass.','<b>Deposition:</b> water vapor became solid frost directly on the cold surface, with no liquid stage.'];
+const mode3=T=>T<0?'solid':T<100?'liquid':'gas',spd3=T=>.35+(T+40)/180*1.5;
+function stateLabel(T){return T<0?`Solid (ice) at ${T} °C`:T===0?'0 °C: the melting/freezing point. Ice and liquid water can coexist.':T<100?`Liquid water at ${T} °C`:T===100?'100 °C: the boiling point at 1 atm. Liquid and vapor can coexist.':`Gas (water vapor) at ${T} °C`}
+function m3(){const st=S.m3,f=fb3,pre=PRE3(),bank=PCN.filter(n=>!Object.values(st.lab).includes(n)&&!Object.values(pre).includes(n));
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">102.3 · 9 min</p><h2>102.3 Phase changes</h2><p>Heat or cool a sample of water at about 1 atm and watch the <b>same 24 particles</b> change arrangement and motion. Name each change you cause.</p></div></div>
+ <div class="wide"><div class="card"><h3>Water: temperature slider</h3><div class="row" style="align-items:center"><svg id="ph3" viewBox="0 0 280 215" style="flex:1 1 240px;max-width:340px" role="img" aria-label="${stateLabel(st.T)}"></svg>
+   <div class="stack" style="flex:1 1 200px;gap:8px"><label class="fld">Temperature: <b id="t3v">${st.T} °C</b><input type="range" id="t3" min="-40" max="140" step="1" value="${st.T}"></label><div class="row"><button class="btn ghost sm" data-dt="-10">❄ Cool 10 °C</button><button class="btn ghost sm" data-dt="10">🔥 Heat 10 °C</button></div>
+   <p class="small" id="st3">${stateLabel(st.T)}</p><p class="pbanner" id="bn3" aria-live="polite">${st.last?esc(st.last):''}</p></div></div></div>
+  <div class="card"><h3>Changes you discovered</h3><ul class="found">${PCN.map(n=>`<li class="${st.found[n]?'yes':''}">${st.found[n]?'✓ '+cap(n):'? ? ?'}</li>`).join('')}</ul><p class="note small"><b>Vaporization</b> includes <b>evaporation</b> (at the surface, any temperature) and <b>boiling</b> (throughout the liquid, at the boiling point).</p></div></div>
+ <div class="grid2"><div class="card"><h3>Dry ice (solid CO₂) at 1 atm</h3><svg id="dry3" viewBox="0 0 260 180" style="width:100%;max-width:300px" role="img" aria-label="Carbon dioxide particles"></svg><div class="row"><button class="btn sm" id="dryGo">${st.dry?'Reset':'Warm it above −78 °C'}</button></div><p class="small" id="dryTx">${st.dry?DRYT[1]:DRYT[0]}</p></div>
+  <div class="card"><h3>Frost on a cold window</h3><svg id="frost3" viewBox="0 0 260 180" style="width:100%;max-width:300px" role="img" aria-label="Water vapor particles near a cold surface"></svg><div class="row"><button class="btn sm" id="frostGo">${st.frost?'Reset':'Cool the glass below 0 °C'}</button></div><p class="small" id="frTx">${st.frost?FRT[1]:FRT[0]}</p></div></div>
+ <div class="card"><h3>Label the phase-change diagram ${notesTag('3')}</h3><p class="small">Pick a label, then click its arrow (or drag a label onto a box). ${S.level===1?'Two labels are filled in for you.':''}</p>
+  <div class="chips" role="group" aria-label="Phase change labels">${bank.map(n=>`<button class="labchip" draggable="true" data-lab="${n}" aria-pressed="${st.pick===n}">${cap(n)}</button>`).join('')||'<span class="small muted">All labels placed.</span>'}</div>
+  <div class="stage" style="padding:6px">${diagramSVG('dg3',i=>{const v=pre[i]||st.lab[i],ok=st.labChk&&v===ARROWS[i][2],bad=st.labChk&&v&&!ok;return {text:v?cap(v):'?',aria:`Arrow ${NODES[ARROWS[i][0]][2].toLowerCase()} to ${NODES[ARROWS[i][1]][2].toLowerCase()}: ${v||'empty'}`,dash:!v,stroke:ok?'var(--ok)':bad?'var(--no)':v?'var(--accent)':'var(--line)',cls:pre[i]?'pre':''}})}</div>
+  <div class="row">${st.labChk&&lab3OK()?'<span class="badge ok">All six labeled ✓</span>':'<button class="btn sm" id="lab3">Check labels</button>'}<button class="btn ghost sm" id="clr3">Clear labels</button></div>${fbP(f.d)}</div></section>`}
+function m3w(){const st=S.m3,rr=()=>show('m3',true);
+ PH3=newSim($('#ph3'),{x:40,y:16,w:200,h:180},mode3(st.T),{speed:spd3(st.T)});
+ DRY=newSim($('#dry3'),{x:50,y:10,w:160,h:160},st.dry?'gas':'solid',{col:'#9ca3af',n:18,speed:.9});
+ FROST=newSim($('#frost3'),{x:50,y:10,w:160,h:150},st.frost?'solid':'gas',{n:18,speed:.9,extra:'<rect x="50" y="160" width="160" height="10" fill="#cfe8ff" stroke="var(--muted)"/><text x="130" y="178" text-anchor="middle" font-size="10" fill="var(--muted)">cold glass</text>'});
+ const setT=T=>{T=clamp(T,-40,140);const a=mode3(st.T),b=mode3(T),seq=['solid','liquid','gas'],ia=seq.indexOf(a),ib=seq.indexOf(b);let names=[];
+  if(ib>ia){if(ia===0&&ib>=1)names.push('melting');if(ib===2)names.push('vaporization')}else if(ib<ia){if(ia===2)names.push('condensation');if(ib===0)names.push('freezing')}
+  names.forEach(n=>st.found[n]=1);if(names.length)st.last=names.map(n=>({melting:'Melting: solid → liquid',freezing:'Freezing: liquid → solid',vaporization:'Vaporization (boiling): liquid → gas',condensation:'Condensation: gas → liquid'}[n])).join(' · then ');
+  st.T=T;save();setMode(PH3,b);PH3.speed=spd3(T);$('#t3').value=T;$('#t3v').textContent=T+' °C';$('#st3').textContent=stateLabel(T);$('#ph3').setAttribute('aria-label',stateLabel(T));$('#bn3').textContent=st.last||'';
+  const fl=$('.found');if(fl)fl.innerHTML=PCN.map(n=>`<li class="${st.found[n]?'yes':''}">${st.found[n]?'✓ '+cap(n):'? ? ?'}</li>`).join('');refresh()};
+ $('#t3').oninput=e=>setT(+e.target.value);$$('[data-dt]').forEach(b=>b.onclick=()=>setT(st.T+ +b.dataset.dt));
+ const updFound=()=>{const fl=$('.found');if(fl)fl.innerHTML=PCN.map(n=>`<li class="${st.found[n]?'yes':''}">${st.found[n]?'✓ '+cap(n):'? ? ?'}</li>`).join('');refresh()};
+ $('#dryGo').onclick=()=>{st.dry=!st.dry;if(st.dry)st.found.sublimation=1;setMode(DRY,st.dry?'gas':'solid');save();$('#dryGo').textContent=st.dry?'Reset':'Warm it above −78 °C';$('#dryTx').innerHTML=DRYT[st.dry?1:0];updFound()};
+ $('#frostGo').onclick=()=>{st.frost=!st.frost;if(st.frost)st.found.deposition=1;setMode(FROST,st.frost?'solid':'gas');save();$('#frostGo').textContent=st.frost?'Reset':'Cool the glass below 0 °C';$('#frTx').innerHTML=FRT[st.frost?1:0];updFound()};
+ $$('[data-lab]').forEach(b=>{b.onclick=()=>{st.pick=st.pick===b.dataset.lab?null:b.dataset.lab;save();rr()};b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.lab)});
+ const place=(i,n)=>{if(PRE3()[i])return;Object.keys(st.lab).forEach(k=>{if(st.lab[k]===n)delete st.lab[k]});if(n)st.lab[i]=n;else delete st.lab[i];st.pick=null;st.labChk=false;delete fb3.d;save();rr()};
+ $$('#dg3 [data-slot]').forEach(g=>{const i=+g.dataset.slot,act=()=>{if(st.pick)place(i,st.pick);else if(st.lab[i])place(i,null)};g.onclick=act;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};g.ondragover=e=>e.preventDefault();g.ondrop=e=>{e.preventDefault();place(i,e.dataTransfer.getData('text/plain'))}});
+ const lb=$('#lab3');if(lb)lb.onclick=()=>{st.labChk=true;const pre=PRE3(),empty=ARROWS.filter((a,i)=>!(pre[i]||st.lab[i])).length,wrong=ARROWS.filter((a,i)=>(pre[i]||st.lab[i])&&(pre[i]||st.lab[i])!==a[2]).length;
+  fb3.d=empty||wrong?[false,`${wrong?wrong+' label'+(wrong>1?'s are':' is')+' on the wrong arrow (red).':''} ${empty?empty+' arrow'+(empty>1?'s are':' is')+' still empty.':''} Check each arrow’s starting and ending state.`]:[true,'✓ All six phase changes labeled correctly. Copy the diagram into your notes.'];save();rr()};
+ $('#clr3').onclick=()=>{st.lab={};st.labChk=false;delete fb3.d;save();rr()}}
+
+/* ---------- 102.4 Endothermic vs. exothermic ---------- */
+const SORT4=[['melt','Melting ice',1,0,'Ice absorbs energy from its surroundings to melt.'],['freeze','Freezing water',0,0,'Water releases energy to its surroundings as it freezes.'],['boil','Boiling water',1,0,'Liquid water absorbs energy to become vapor.'],['cond','Condensing steam',0,0,'Steam releases energy as it condenses (that is why steam burns are severe).'],['burn','Burning fuel (combustion)',0,1,'Combustion releases energy as heat and light.'],['decomp','Heating baking soda until it decomposes',1,1,'Thermal decomposition absorbs energy: it only continues while heat is supplied.']];
+const Q4T=t=>/(absorb|take[sn]? in|gain)/i.test(t)&&/(releas|give[sn]? off|lose|loses|lost|gives out)/i.test(t)&&/(melt|freez|boil|condens|burn|combust|evapor|ice|fire|fuel|sublim|deposi|baking soda|decompos)/i.test(t);
+const m4Done=()=>!!(S.m4.did.add&&S.m4.did.rem)&&SORT4.every(x=>S.m4.sort[x[0]]===x[2]&&S.m4.dir[x[0]]===x[2])&&S.m4.q4OK;
+let fb4={};
+function energySVG(st){const ice=st.sys!=='water',dir=st.flow;let s=`<rect x="10" y="10" width="520" height="250" rx="16" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/><text x="26" y="34" font-size="13" font-weight="900" fill="var(--muted)">SURROUNDINGS</text>
+ <rect x="200" y="80" width="140" height="150" rx="6" fill="var(--glassfill,rgba(150,190,255,.08))" stroke="var(--muted)" stroke-width="2.5"/><text x="270" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="var(--ink)">SYSTEM</text>`;
+ s+=ice?[[214,170],[262,180],[300,160],[236,128],[282,130]].map(([x,y])=>`<rect x="${x}" y="${y}" width="34" height="34" rx="5" fill="#dff3ff" stroke="#7fb5d6"/>`).join('')+'<rect x="203" y="212" width="134" height="16" fill="var(--water)"/>':'<rect x="203" y="130" width="134" height="98" fill="var(--water)"/>';
+ s+=`<text x="270" y="250" text-anchor="middle" font-size="12" fill="var(--ink)">${ice?'ice at 0 °C':'liquid water at 0 °C'}</text>`;
+ if(dir){const arr=[[80,155,190,155],[460,155,350,155],[270,24,270,76],[120,240,205,215]];s+=arr.map(([a,b,c,d])=>{const [x1,y1,x2,y2]=dir==='in'?[a,b,c,d]:[c,d,a,b];return `<line class="eflow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${dir==='in'?ENDO:EXO}" stroke-width="5" marker-end="url(#ah-e)"/>`}).join('');
+  s+=`<text x="270" y="${dir==='in'?120:118}" text-anchor="middle" font-size="12" font-weight="700" fill="${dir==='in'?ENDO:EXO}">${dir==='in'?'energy in':'energy out'}</text>`}
+ return `<svg viewBox="0 0 540 270" style="width:100%;height:auto" role="img" aria-label="${dir==='in'?'Energy flows from the surroundings into the system':dir==='out'?'Energy flows from the system to the surroundings':'System and surroundings'}"><defs><marker id="ah-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>${s}</svg>`}
+function m4(){const st=S.m4,f=fb4,msg={in_ice:'',};
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">102.4 · 7 min</p><h2>102.4 Endothermic and exothermic</h2><p>The ${T('system')} is what we study; the ${T('surroundings')} are everything else. Energy can flow either way.</p></div></div>
+ <div class="wide"><div class="card"><h3>Energy transfer simulator</h3>${energySVG(st)}
+  <div class="row"><button class="btn sm" id="eAdd">🔥 Add energy to the system</button><button class="btn sm" id="eRem">❄ Remove energy from the system</button><button class="btn ghost sm" id="eRst">Reset</button></div>${fbP(f.e)}</div>
+ <div class="stack"><div class="note"><b style="color:${ENDO}">${T('endothermic','Endothermic')}</b>: the process <b>absorbs</b> energy from its surroundings. Arrow: <b>surroundings → system</b>. Example: melting ice.</div><div class="note"><b style="color:${EXO}">${T('exothermic','Exothermic')}</b>: the process <b>releases</b> energy to its surroundings. Arrow: <b>system → surroundings</b>. Example: water freezing.</div>
+  <div class="note mis"><b>Misconceptions:</b> endothermic doesn’t always mean the object gets hotter: melting ice absorbs energy but stays at 0 °C. Exothermic doesn’t mean cold. And freezing doesn’t add “cold”; it happens as energy is <b>removed</b>.</div></div></div>
+ <div class="grid2"><div class="card"><h3>Reactions can be endothermic or exothermic too</h3><p><b>Endothermic reaction:</b> absorbs energy overall. Example: heating baking soda (sodium hydrogen carbonate) makes it decompose into new substances, and it keeps absorbing heat while it reacts.</p><p><b>Exothermic reaction:</b> releases energy overall. Example: combustion of fuel releases heat and light.</p></div>
+  <div class="note"><b>Physical vs. chemical:</b> melting, freezing, and boiling are <b>physical</b> phase changes: water stays H₂O. Burning and decomposition are <b>chemical reactions</b> that make new substances. Both kinds of change can be endothermic or exothermic.</div></div>
+ <div class="card"><h3>Sort: endothermic or exothermic?</h3><div class="sort4">${SORT4.map(x=>{const v=st.sort[x[0]],ok=v===x[2],d=st.dir[x[0]],dok=d===x[2];return `<div class="s4 ${ok&&dok?'okq':v!=null&&!ok?'noq':''}"><b>${x[1]}</b><div class="chips"><button data-e4="${x[0]}" data-v="1" aria-pressed="${v===1}" ${ok?'disabled':''}>Endothermic</button><button data-e4="${x[0]}" data-v="0" aria-pressed="${v===0}" ${ok?'disabled':''}>Exothermic</button></div>
+   ${ok?`<div class="chips"><span class="small">Energy moves:</span><button data-d4="${x[0]}" data-v="1" aria-pressed="${d===1}" ${dok?'disabled':''}>Surroundings → System</button><button data-d4="${x[0]}" data-v="0" aria-pressed="${d===0}" ${dok?'disabled':''}>System → Surroundings</button></div>`:''}
+   ${v!=null&&!ok?'<small>Not quite: is energy absorbed or released?</small>':''}${d!=null&&!dok?'<small>Check the direction: endothermic = into the system.</small>':''}${ok&&dok?`<small>✓ ${x[4]} <span class="badge">${x[3]?'chemical reaction':'physical change'}</span></small>`:''}</div>`}).join('')}</div></div>
+ <div class="card"><h3>4. Distinguish between exothermic and endothermic ${notesTag('4')}</h3><p class="small">Include the definition, the direction of energy transfer, and an example for each.</p>${S.level<=2?'<p class="starter">Sentence starter: “An endothermic process ___ energy, so energy moves from the ___ to the ___, for example ___. An exothermic process…”</p>':''}
+  <textarea id="q4" style="min-height:90px;font-family:var(--body)" ${st.q4OK?'readonly class="ok"':''}>${esc(st.q4||'')}</textarea><div class="row">${st.q4OK?'<span class="badge ok">✓ Complete</span>':'<button class="btn sm" id="q4c">Check</button>'}</div>${fbP(f.q)}</div></section>`}
+function m4w(){const st=S.m4,rr=()=>show('m4',true);
+ $('#eAdd').onclick=()=>{st.flow='in';st.did.add=1;if(st.sys!=='water'){st.sys='water';fb4.e=[true,'Endothermic: the ice absorbed energy from the surroundings and melted. Its temperature stayed at 0 °C while it melted; the surroundings lost energy (they feel cooler).']}else fb4.e=[true,'Endothermic: the liquid water absorbs more energy and begins to warm above 0 °C.'];save();rr()};
+ $('#eRem').onclick=()=>{st.flow='out';st.did.rem=1;if(st.sys==='water'){st.sys='ice';fb4.e=[true,'Exothermic: the water released energy to the surroundings and froze. Freezing happens when energy is removed, not when “cold” is added.']}else fb4.e=[true,'Exothermic: the ice releases energy and cools below 0 °C.'];save();rr()};
+ $('#eRst').onclick=()=>{st.sys='ice';st.flow=null;delete fb4.e;save();rr()};
+ $$('[data-e4]').forEach(b=>b.onclick=()=>{st.sort[b.dataset.e4]=+b.dataset.v;save();rr()});
+ $$('[data-d4]').forEach(b=>b.onclick=()=>{st.dir[b.dataset.d4]=+b.dataset.v;save();rr()});
+ const q=$('#q4');q.oninput=()=>{st.q4=q.value;save()};
+ const qc=$('#q4c');if(qc)qc.onclick=()=>{const t=st.q4||'',m=[];if(!/(absorb|take[sn]? in|gain)/i.test(t))m.push('say that endothermic processes absorb (take in) energy');if(!/(releas|give[sn]? off|lose|loses|lost|gives out)/i.test(t))m.push('say that exothermic processes release (give off) energy');if(!/(surround|system|into|out of|from|to the)/i.test(t))m.push('describe the direction energy moves');if(!/(melt|freez|boil|condens|burn|combust|evapor|ice|fire|fuel|sublim|deposi|baking soda|decompos)/i.test(t))m.push('give an example');
+  if(m.length)fb4.q=[false,'Add: '+m.join('; ')+'.'];else{st.q4OK=true;fb4.q=[true,'✓ Your answer includes definitions, direction, and examples.']}save();rr()}}
+
+/* ---------- 102.5 Energy changes during phase changes ---------- */
+const EXPL5={melting:['Ice → liquid water','Energy is absorbed, letting particles break out of their fixed arrangement and slide past each other.'],freezing:['Liquid water → ice','Energy is released as water molecules settle into the fixed arrangement of a solid.'],vaporization:['Liquid water → water vapor','Energy is absorbed as molecules separate far enough to enter the gas phase.'],condensation:['Water vapor → liquid water','Energy is released as gas molecules come close together to form a liquid.'],sublimation:['Solid CO₂ (dry ice) → CO₂ gas','Energy is absorbed as particles leave the solid directly for the gas phase.'],deposition:['Water vapor → frost on a cold surface','Energy is released as gas molecules lock directly into a solid.']};
+const SEG5=[{n:'Warming solid',p:[[0,-20],[20,0]]},{n:'Melting',p:[[20,0],[90,0]]},{n:'Warming liquid',p:[[90,0],[190,100]]},{n:'Boiling (vaporization)',p:[[190,100],[420,100]]},{n:'Warming gas',p:[[420,100],[465,120]]}];
+const Q5={q:'In an idealized heating curve, why does the temperature stay at 0 °C while ice melts?',o:[['The absorbed energy changes the particles’ arrangement (overcoming attractions between molecules) instead of raising their average kinetic energy',1,'Temperature measures average kinetic energy. During melting, energy goes into changing the arrangement, so temperature stays constant until all the ice has melted.'],['The water molecules themselves melt',0,'Molecules don’t melt: the arrangement of molecules changes.'],['The bonds inside each H₂O molecule break',0,'Ordinary phase changes do not break the bonds within H₂O molecules; the attractions between molecules change.'],['No energy is being added during the plateau',0,'Energy is still being absorbed; it just doesn’t raise the temperature yet.']]};
+const APP5={q:'Apply it: why does sweating cool you down?',o:[['Evaporating sweat absorbs energy from your skin (endothermic)',1,'Vaporization is endothermic: the energy comes from your body, so your skin cools.'],['Sweat releases energy into your skin',0,'That would warm you. Evaporation absorbs energy.'],['Sweat is colder than your body',0,'Sweat starts at body temperature; cooling comes from evaporation absorbing energy.']]};
+const m5Done=()=>ARROWS.every((a,i)=>S.m5.cls[i])&&SEG5.every((g,i)=>S.m5.seg[i]===i)&&mcOK(Q5,S.m5.q,'q');
+let fb5={};
+const hx=e=>60+e*.98,hy=T=>290-(T+30)*1.7;
+function curveSVG(st){let s='';for(let T=-20;T<=120;T+=20)s+=`<line x1="60" y1="${hy(T)}" x2="525" y2="${hy(T)}" stroke="var(--line)" stroke-width=".6"/><text x="52" y="${hy(T)+4}" text-anchor="end" font-size="11" fill="var(--ink)">${T}</text>`;
+ s+=`<line x1="60" y1="${hy(-30)}" x2="530" y2="${hy(-30)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="60" y1="${hy(-30)}" x2="60" y2="${hy(130)}" stroke="var(--ink)" stroke-width="1.6"/><text x="295" y="${hy(-30)+26}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Energy added (time of heating) →</text><text x="16" y="${hy(50)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" transform="rotate(-90 16 ${hy(50)})">Temperature (°C)</text>`;
+ SEG5.forEach((g,i)=>{const [[e1,t1],[e2,t2]]=g.p,ok=st.seg[i]===i,sel=st.segSel===i;s+=`<g class="seg" data-seg="${i}" role="button" tabindex="0" aria-label="Segment ${i+1}${ok?': '+g.n:''}"><line x1="${hx(e1)}" y1="${hy(t1)}" x2="${hx(e2)}" y2="${hy(t2)}" stroke="transparent" stroke-width="22"/><line x1="${hx(e1)}" y1="${hy(t1)}" x2="${hx(e2)}" y2="${hy(t2)}" stroke="${sel?'var(--pos)':ok?(t1===t2?EXO:ENDO):'var(--accent)'}" stroke-width="${sel?6:4}"/><text x="${(hx(e1)+hx(e2))/2}" y="${(hy(t1)+hy(t2))/2-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${ok?g.n:(i+1)}</text></g>`});
+ return `<svg id="curve5" viewBox="0 0 540 330" style="width:100%;height:auto" role="group" aria-label="Heating curve for water at about 1 atm, five segments">${s}</svg>`}
+function m5(){const st=S.m5,f=fb5,i=st.sel,a=i!=null?ARROWS[i]:null;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">102.5 · 8 min</p><h2>102.5 Energy changes during phase changes</h2><p>Click each arrow. Decide whether that phase change <b>absorbs</b> or <b>releases</b> energy, then see the particle model before and after.</p></div></div>
+ <div class="wide"><div class="card"><h3>Energy and phase changes ${notesTag('5')}</h3><div class="stage" style="padding:6px">${diagramSVG('dg5',k=>{const c=st.cls[k],e=ARROWS[k][3];return {text:cap(ARROWS[k][2])+(c?(e?' · endo':' · exo'):''),aria:`${ARROWS[k][2]}${c?(e?', endothermic':', exothermic'):', not classified yet'}`,stroke:k===i?'var(--pos)':c?(e?ENDO:EXO):'var(--line)',tc:c?(e?ENDO:EXO):'var(--ink)'}},{color:k=>st.cls[k]?(ARROWS[k][3]?ENDO:EXO):'var(--muted)'})}</div>
+  <p class="small">Classified: <b>${ARROWS.filter((x,k)=>st.cls[k]).length} of 6</b>. Key: <b style="color:${ENDO}">endothermic</b> · <b style="color:${EXO}">exothermic</b></p></div>
+ <div class="card">${a?`<h3>${cap(a[2])}: ${NODES[a[0]][2].toLowerCase()} → ${NODES[a[1]][2].toLowerCase()}</h3><p class="small muted">${EXPL5[a[2]][0]}</p>
+   <div class="row" style="align-items:center;justify-content:center"><div class="mini5">${modelSVG({S:'solid',L:'liquid',G:'gas'}[a[0]],120,100,{n:16,seed:3,col:a[2]==='sublimation'?'#9ca3af':'var(--pt)',label:'before: '+NODES[a[0]][2].toLowerCase()})}<small>before</small></div><span style="font-size:1.6rem" aria-hidden="true">→</span><div class="mini5">${modelSVG({S:'solid',L:'liquid',G:'gas'}[a[1]],120,100,{n:16,seed:3,col:a[2]==='sublimation'?'#9ca3af':'var(--pt)',label:'after: '+NODES[a[1]][2].toLowerCase()})}<small>after</small></div></div>
+   ${st.cls[i]?`<p><b style="color:${a[3]?ENDO:EXO}">${a[3]?'Endothermic':'Exothermic'}</b> · energy flows <b>${a[3]?'surroundings → system (absorbed)':'system → surroundings (released)'}</b></p><p>${EXPL5[a[2]][1]}</p>`:`<p><b>Is energy absorbed or released?</b></p><div class="chips"><button data-c5="1">Absorbed: endothermic</button><button data-c5="0">Released: exothermic</button></div>`}${fbP(f.c)}`:'<p class="muted">Select an arrow on the diagram.</p>'}</div></div>
+ <div class="grid2"><div class="note"><b>Temperature vs. energy:</b> for a pure substance changing phase at constant pressure, the energy added or removed changes the <b>arrangement</b> of the particles (the attractions between them), and the temperature stays constant until the change is complete. Average kinetic energy doesn’t increase just because energy is supplied during the transition. The molecules themselves don’t melt, and bonds inside H₂O molecules don’t break.</div><div class="note mis"><b>Misconception:</b> temperature does not always rise when energy is added. During melting and boiling, energy is absorbed while the temperature stays constant.</div></div>
+ <div class="wide"><div class="card"><h3>Heating curve for water (about 1 atm)</h3><p class="small">Click a segment, then name it. ${S.level===1?'Flat segments are phase changes; sloped segments are warming.':''}</p>${curveSVG(st)}
+  ${st.segSel!=null&&st.seg[st.segSel]!==st.segSel?`<div class="chips">${SEG5.map((g,k)=>`<button data-sg="${k}">${g.n}</button>`).join('')}</div>`:''}${fbP(f.s)}</div>
+ <div class="stack"><div class="card">${mcHTML('q',Q5,st.q)}</div><div class="card"><p class="small muted">Optional challenge</p>${mcHTML('app',APP5,st.q)}</div></div></div></section>`}
+function m5w(){const st=S.m5,rr=()=>show('m5',true);wireMC($('#views'),st.q,null,rr);
+ $$('#dg5 [data-slot]').forEach(g=>{const go=()=>{st.sel=+g.dataset.slot;delete fb5.c;save();rr()};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ $$('[data-c5]').forEach(b=>b.onclick=()=>{const a=ARROWS[st.sel],v=+b.dataset.c5;if(v===a[3]){st.cls[st.sel]=1;fb5.c=[true,'✓ Correct.']}else fb5.c=[false,a[3]?`Think about the particles: going from ${NODES[a[0]][2].toLowerCase()} to ${NODES[a[1]][2].toLowerCase()}, they spread out and move more freely. That needs energy.`:`Going from ${NODES[a[0]][2].toLowerCase()} to ${NODES[a[1]][2].toLowerCase()}, particles come together into a more ordered state, and energy is given off.`];save();rr()});
+ $$('#curve5 [data-seg]').forEach(g=>{const go=()=>{st.segSel=+g.dataset.seg;delete fb5.s;save();rr()};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ $$('[data-sg]').forEach(b=>b.onclick=()=>{const k=+b.dataset.sg,i=st.segSel,flat=SEG5[i].p[0][1]===SEG5[i].p[1][1];if(k===i){st.seg[i]=i;fb5.s=[true,`✓ ${SEG5[i].n}: ${flat?'a phase change, so the temperature stays constant.':'temperature rises as energy is added.'}`];st.segSel=null}else fb5.s=[false,flat?'This segment is flat: the temperature isn’t changing. Which phase change happens at this temperature?':'The temperature is rising here: one state is warming. Which state?'];save();rr()})}
+
+/* ---------- Exit ticket ---------- */
+const XQ=[{t:'text',q:'Define matter.',test:t=>DEF1.a.test(t),ans:'Anything that has mass and occupies space.'},
+ {t:'mc',q:'What is the difference between mass and volume?',o:[['Mass is the amount of matter; volume is the amount of space it occupies',1],['Mass is the amount of space; volume is the amount of matter',0],['They are two names for the same property',0],['Mass applies only to solids; volume only to liquids',0]],why:'Mass = amount of matter (g). Volume = space occupied (mL or cm³).'},
+ {t:'state',q:'Which state of matter does this particle diagram show?',st:'gas',why:'The particles are widely spaced and spread throughout the container: a gas.'},
+ {t:'mc',q:'How do liquids and gases compare in shape and volume?',o:[['Both take the shape of their container, but only a liquid has a definite volume',1],['Both have a definite volume',0],['Liquids have a definite shape; gases do not',0],['Neither takes the shape of its container',0]],why:'Liquids keep their volume; gases expand to fill the whole container.'},
+ {t:'name',q:'What is the change from solid to liquid called?',ans:'melting'},
+ {t:'name',q:'What is the change from gas directly to solid called?',ans:'deposition'},
+ {t:'en',q:'Is melting endothermic or exothermic?',ans:1,why:'Melting absorbs energy: endothermic.'},
+ {t:'en',q:'Is condensation endothermic or exothermic?',ans:0,why:'Condensation releases energy: exothermic.'},
+ {t:'mc',q:'Why does temperature remain constant during melting in an idealized heating curve?',o:[['The energy absorbed changes the arrangement of particles instead of raising their average kinetic energy',1],['The particles stop moving while melting',0],['Energy is no longer being added',0],['The bonds inside the water molecules are breaking',0]],why:'During the plateau, absorbed energy changes the particle arrangement; temperature (average kinetic energy) stays constant.'},
+ {t:'diag',q:'Complete the phase-change diagram: name each numbered arrow and classify its energy change.'}];
+const answeredX=i=>{const q=XQ[i],a=S.m6.a[i]||{};if(q.t==='diag')return ARROWS.every((x,k)=>a['n'+k]&&a['e'+k]!=null&&a['e'+k]!=='');return a.v!=null&&String(a.v).trim()!==''};
+function gradeX(i){const q=XQ[i],a=S.m6.a[i]||{};
+ if(q.t==='text')return q.test(a.v||'')?{ok:true}:{ok:false,msg:'A complete definition names both characteristics: matter has mass and takes up space.'};
+ if(q.t==='mc')return q.o[+a.v]&&q.o[+a.v][1]?{ok:true}:{ok:false,msg:q.why};
+ if(q.t==='state')return a.v===q.st?{ok:true}:{ok:false,msg:q.why};
+ if(q.t==='name')return a.v===q.ans?{ok:true}:{ok:false,msg:`The answer is ${q.ans}.`};
+ if(q.t==='en')return +a.v===q.ans?{ok:true}:{ok:false,msg:q.why};
+ const bad=ARROWS.map((x,k)=>(a['n'+k]!==x[2]||+a['e'+k]!==x[3])?k+1:null).filter(Boolean);return bad.length?{ok:false,msg:`Check arrow${bad.length>1?'s':''} ${bad.join(', ')}. Changes toward gas (melting, vaporization, sublimation) are endothermic; changes toward solid (freezing, condensation, deposition) are exothermic.`}:{ok:true}}
+const ansX=i=>{const q=XQ[i];return q.t==='mc'?q.o.find(o=>o[1])[0]:q.t==='text'?q.ans:q.t==='state'?'Gas':q.t==='name'?cap(q.ans):q.t==='en'?(q.ans?'Endothermic':'Exothermic'):ARROWS.map((x,k)=>`${k+1}: ${cap(x[2])} (${x[3]?'endo':'exo'})`).join(' · ')};
+function ex(){const st=S.m6,res=st.res,sub=st.sub,N=XQ.length;let h='';
+ XQ.forEach((q,i)=>{const a=st.a[i]=st.a[i]||{},lock=sub||(res&&res[i]&&res[i].ok),dis=lock?'disabled':'',cls=sub&&res?(res[i].ok?'ok':'no'):'';
+  const sel=(f,opts,lab)=>`<select data-xq="${i}" data-f="${f}" aria-label="${lab}" ${dis}><option value="">choose…</option>${opts.map(([v,l])=>`<option value="${v}" ${String(a[f])===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+  let body=`<p>${q.q}</p>`;
+  if(q.t==='text')body+=`<textarea data-xq="${i}" data-f="v" style="min-height:48px;font-family:var(--body)" ${dis}>${esc(a.v||'')}</textarea>`;
+  else if(q.t==='mc')body+=`<div class="stack" style="gap:4px">${sshuf(q.o.length,'xq'+i).map(k=>`<label class="opt"><input type="radio" name="xq${i}" data-xq="${i}" data-f="v" value="${k}" ${String(a.v)===String(k)?'checked':''} ${dis}><span>${q.o[k][0]}</span></label>`).join('')}</div>`;
+  else if(q.t==='state')body+=`<div style="max-width:170px">${modelSVG('gas',160,130,{seed:21,label:'Particle diagram to identify'})}</div>${sel('v',[['solid','Solid'],['liquid','Liquid'],['gas','Gas']],'State of matter')}`;
+  else if(q.t==='name')body+=sel('v',PCN.map(n=>[n,cap(n)]),'Phase change');
+  else if(q.t==='en')body+=sel('v',[['1','Endothermic'],['0','Exothermic']],'Energy classification');
+  else body+=`<div class="stage" style="padding:4px;max-width:520px">${diagramSVG('dgx',k=>({text:String(k+1),aria:`Arrow ${k+1}`}))}</div><div class="xrows">${ARROWS.map((x,k)=>`<div class="row"><b>${k+1}.</b> ${NODES[x[0]][2].toLowerCase()} → ${NODES[x[1]][2].toLowerCase()} ${sel('n'+k,PCN.map(n=>[n,cap(n)]),'Name of arrow '+(k+1))}${sel('e'+k,[['1','Endothermic'],['0','Exothermic']],'Energy for arrow '+(k+1))}</div>`).join('')}</div>`;
+  h+=`<div class="fq ${cls}"><div class="qh"><span class="qn">${i+1}.</span>${sub&&res?`<span class="badge ${res[i].ok?'ok':'no'}">${res[i].ok?'correct':'review'}</span>`:''}</div>${body}${sub&&res&&!res[i].ok?`<p class="exp">${esc(res[i].msg)} Correct answer: <b>${esc(ansX(i))}</b></p>`:''}</div>`});
+ const c=res?res.filter(r=>r.ok).length:0,na=XQ.filter((q,i)=>answeredX(i)).length;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Exit ticket · 4 min</p><h2>Independent mastery check</h2><p>Ten questions, on your own. Feedback appears after you submit.</p></div></div>
+ ${!sub?`<div class="progress"><span class="lbl">Answered</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${na}" aria-label="Questions answered"><i id="ansBar" style="width:${na/N*100}%"></i></div><span class="lbl" id="ansN">${na} of ${N}</span></div>`:''}
+ ${sub&&res?`<div class="card"><div class="row" style="justify-content:space-between"><div><p class="scoreline">${c}/${N} · ${c*10}%</p>${st.first!=null&&st.first!==c?`<p>First try ${st.first}/${N}</p>`:''}</div>${c<N?'<button class="btn" id="retry">Retry missed questions</button>':''}</div></div>`:''}
+ <div class="stack">${h}</div>${!sub?`<div class="row"><button class="btn" id="aSubmit">Submit</button><span class="fb no" id="aMsg"></span></div>`:''}
+ ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
+function report(){const st=S.m6,res=st.res||[],c=res.filter(r=>r&&r.ok).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Lesson 102: Describing Matter, results\nName: ${S.name||'(not entered)'}\nLevel: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='ex').map(([k,t])=>`${LBL[k]} ${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nExit ticket: ${c}/10 (${c*10}%)${st.first!=null?` · first try ${st.first}/10`:''}`}
+function exw(){const st=S.m6,N=XQ.length;
+ const upd=()=>{const k=XQ.filter((q,i)=>answeredX(i)).length,b=$('#ansBar'),n=$('#ansN');if(b)b.style.width=k/N*100+'%';if(n)n.textContent=k+' of '+N};
+ $$('[data-xq]').forEach(e=>{const h=()=>{st.a[e.dataset.xq][e.dataset.f]=e.value;save();upd()};if(e.type==='radio')e.onchange=h;else{e.oninput=h;e.onchange=h}});
+ const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const miss=XQ.map((q,i)=>answeredX(i)?null:i+1).filter(Boolean);if(miss.length){$('#aMsg').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}st.res=XQ.map((q,i)=>{const r=gradeX(i);return {ok:r.ok,msg:r.msg||''}});if(st.first==null)st.first=st.res.filter(r=>r.ok).length;st.sub=true;save();show('ex',true)};
+ const rt=$('#retry');if(rt)rt.onclick=()=>{st.res.forEach((r,i)=>{if(!r.ok)st.a[i]={}});st.sub=false;save();show('ex',true)};
+ const ni=$('#nameIn');if(ni)ni.oninput=()=>{S.name=ni.value;save();$('#report').value=report()};
+ const cp=$('#copyR');if(cp)cp.onclick=()=>{const tx=$('#report'),ok=()=>$('#copyMsg').textContent='Copied.',bad=()=>{tx.focus();tx.select();$('#copyMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(tx.value).then(ok,bad)}catch(e){bad()}}}
+
+/* ---------- module table ---------- */
+const MODSF=()=>[['m1','Matter','5'],['m2','States of matter','12'],['m3','Phase changes','9'],['m4','Endothermic vs. exothermic','7'],['m5','Energy & phase changes','8'],['ex','Exit ticket','4']];
+const LBL={m1:'102.1',m2:'102.2',m3:'102.3',m4:'102.4',m5:'102.5',ex:'Exit'};
+const DONE={m1:m1Done,m2:m2Done,m3:m3Done,m4:m4Done,m5:m5Done,ex:()=>!!(S.m6.sub&&S.m6.res)};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],ex:[ex,exw]};
+function calcToggle(){}
+
+/* ---------- chrome ---------- */
+const visMods=()=>MODSF();
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m])=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${LBL[k]} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode===30?'30-min streamlined':'45-min plan'}</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';stopAnim();try{speechSynthesis.cancel()}catch(e){}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tip').forEach(x=>x.remove());const cp=document.getElementById('calcPanel');if(cp&&!cp.hidden)calcToggle(false)}});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();show(S.view,true)};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+
+/* ---------- printable lab report (shared) ---------- */
+const PRK='chem-student-info';
+function prInfo(){try{return JSON.parse(localStorage.getItem(PRK)||'{}')||{}}catch(e){return {}}}
+function prStore(o){try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}}
+function prOpen(){const p=document.getElementById('prPanel'),i=prInfo();p.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Print</h3><button class="btn ghost sm" id="prClose">Cancel</button></div>
+ <p class="small">Fill in your information, then choose <b>Print</b>. To submit online, pick <b>Save as PDF</b> as the printer, then upload the file.</p>
+ <div class="fields"><label class="fld">Name<input id="prName" autocomplete="name" value="${esc(i.name||S.name||'')}"></label><label class="fld">Class / period<input id="prPeriod" value="${esc(i.period||'')}"></label><label class="fld">Teacher<input id="prTeacher" value="${esc(i.teacher||'')}"></label></div>
+ <label class="small"><input type="checkbox" id="prAll" ${i.all===false?'':'checked'}> Include every module page (uncheck for a one-page summary)</label>
+ <div class="row"><button class="btn" id="prGo">🖨 Print / Save as PDF</button><span class="small fb no" id="prMsg"></span></div>`;
+ p.hidden=false;document.getElementById('printBtn').setAttribute('aria-expanded','true');document.getElementById('prName').focus();
+ document.getElementById('prClose').onclick=prCloseP;document.getElementById('prGo').onclick=prGo}
+function prCloseP(){const p=document.getElementById('prPanel');p.hidden=true;document.getElementById('printBtn').setAttribute('aria-expanded','false')}
+function prBuild(o){const snap=JSON.stringify(S),vis=visMods(),L=['','Beginning','Developing','Approaching','Proficient'][S.level]||'';
+ const rows=vis.map(([k,t],i)=>`<tr><td>${k==='mx'?'Extension':'Module '+(i+1)}</td><td>${t}</td><td>${DONE[k]()?'✓ Complete':'Not yet'}</td></tr>`).join('');
+ const done=vis.filter(([k])=>k!=='mx'&&DONE[k]()).length,core=vis.filter(([k])=>k!=='mx').length;
+ let rep='';try{if(S.m6&&S.m6.sub&&typeof report==='function')rep=report()}catch(e){}
+ let body='';if(o.all){if(typeof printBody==='function'){try{body=printBody()}catch(e){body='<p>(Could not print the diagrams.)</p>'}}
+  else vis.forEach(([k,t],i)=>{try{body+=`<section class="pr-mod"><p class="pr-tag">${esc(document.title)} · ${k==='mx'?'Extension':'Module '+(i+1)}: ${esc(t)} · ${esc(o.name||'')}</p>${VIEWS[k][0]()}</section>`}catch(e){body+=`<section class="pr-mod"><p>(Could not print ${esc(t)}.)</p></section>`}})}
+ S=JSON.parse(snap);
+ const d=new Date(),date=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<div class="pr-cover"><p class="pr-tag">Regents Chemistry</p><h1>${esc(document.title)}: Lab Report</h1>
+ <table class="pr-info"><tr><th>Name</th><td>${esc(o.name)||'&nbsp;'}</td><th>Class / period</th><td>${esc(o.period)||'&nbsp;'}</td></tr><tr><th>Date</th><td>${date}</td><th>Teacher</th><td>${esc(o.teacher)||'&nbsp;'}</td></tr></table>
+ <p><b>Modules complete:</b> ${done} of ${core} · Level: ${L} · ${S.mode===30?'30-minute':'full-length'} plan</p>
+ <table class="pr-status"><thead><tr><th>#</th><th>Module</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+ <h2>Assessment results</h2>${rep?`<pre class="pr-rep">${esc(rep)}</pre>`:'<p>The final assessment has not been submitted yet.</p>'}
+ <p class="pr-sign">Student signature: ______________________________</p></div>${body}`}
+function prGo(){const name=document.getElementById('prName').value.trim(),period=document.getElementById('prPeriod').value.trim(),teacher=document.getElementById('prTeacher').value.trim(),all=document.getElementById('prAll').checked;
+ if(!name){document.getElementById('prMsg').textContent='Please enter your name first.';document.getElementById('prName').focus();return}
+ prStore({name,period,teacher,all});S.name=name;save();
+ let out=document.getElementById('printReport');if(!out){out=document.createElement('div');out.id='printReport';document.body.appendChild(out)}
+ out.innerHTML=prBuild({name,period,teacher,all});show(S.view,true);
+ const root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');if(prevTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);prCloseP();setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(!window.matchMedia||!matchMedia('print').matches)done()},500)},60)}
+document.getElementById('printBtn').onclick=()=>{const p=document.getElementById('prPanel');if(p.hidden)prOpen();else prCloseP()};
+})();
+</script>
+
+</body>
+</html>
